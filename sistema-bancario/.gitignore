@@ -1,0 +1,24 @@
+# Compilação
+target/
+build/
+dist/
+out/
+bin/
+*.class
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+
+# Dados gerados na execução
+dados/*
+!dados/.gitkeep
+exportacoes/
+notificacoes.log
+
+# Executável (publicar em Releases)
+*.exe
+
+# Sistema
+Thumbs.db
