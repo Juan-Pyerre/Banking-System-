@@ -328,7 +328,7 @@ public class MenuPrincipal {
     private void menuPlanejamento(Conta conta) {
         switch (in.texto("1 = definir limite mensal por categoria, 2 = comparar com o que foi gasto: ")) {
             case "1" -> {
-                String categoria = in.texto("Categoria (SAQUE, TRANSFERENCIA_ENVIADA ou TARIFA): ");
+                String categoria = in.texto("Categoria (SAQUE, TRANSFERENCIA_ENVIADA, TARIFA, PIX_ENVIADO ou COMPRA_CARTAO): ");
                 BigDecimal limite = in.valor("Limite mensal (R$): ");
                 app.planejamento.definirLimite(conta.getId(), TipoTransacao.valueOf(categoria.toUpperCase()), limite);
                 System.out.println("Limite definido.");

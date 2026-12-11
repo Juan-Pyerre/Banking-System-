@@ -39,6 +39,19 @@ public final class Configuracao {
     // Planejamento
     public static final int LEMBRETE_DIAS_ANTECEDENCIA = 3;
 
+    // Sessão por inatividade (Q7)
+    public static final int SESSAO_INATIVIDADE_MINUTOS = 5;
+    public static final int SESSAO_AVISO_SEGUNDOS = 30;
+
+    // Pix e cartões virtuais (Q4, Q5)
+    public static final int PIX_MAX_CHAVES = 5;
+    public static final int PIX_MAX_MENSAGEM = 140;
+    public static final int CARTAO_MAX_ATIVOS = 5;
+    public static final BigDecimal CARTAO_LIMITE_MINIMO = new BigDecimal("50.00");
+    public static final BigDecimal CARTAO_LIMITE_MAXIMO = new BigDecimal("10000.00");
+    public static final BigDecimal CARTAO_LIMITE_PADRAO = new BigDecimal("1000.00");
+    public static final int CARTAO_VALIDADE_ANOS = 5;
+
     // Arquivos
     public static final String PASTA_EXPORTACAO = PASTA_BASE + "/exportacoes";
 }

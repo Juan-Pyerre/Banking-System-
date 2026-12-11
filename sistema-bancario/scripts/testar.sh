@@ -55,6 +55,8 @@ for a in "${ARTEFATOS[@]}"; do
       curl -fsSL -o "$jar" "https://repo1.maven.org/maven2/$a"
     fi
   fi
+  # no Git Bash (Windows) o java não entende caminhos /c/...: converte para C:\...
+  [ "$SEP" = ";" ] && command -v cygpath >/dev/null && jar="$(cygpath -w "$jar")"
   CP="${CP:+$CP$SEP}$jar"
 done
 

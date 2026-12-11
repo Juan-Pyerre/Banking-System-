@@ -240,6 +240,40 @@ public class BancoService {
         }
     }
 
+    /**
+     * Pix entre contas do banco: mesmas regras da transferência (senha de valor alto, duplicidade, fraude), sem tarifa extra.
+     * Usado pelo {@link PixService}, que já validou a chave e o destino.
+     */
+    public Transacao transferirPix(int origemId, int destinoId, BigDecimal valor, String senhaTransacao,
+                                   String descricaoEnviada, String descricaoRecebida) {
+        exigirValor(valor);
+        Conta origem = obterConta(origemId);
+        Conta destino = obterConta(destinoId);
+        politica.validar(origem, valor, senhaTransacao);
+        String reserva = reservar(origemId, TipoTransacao.PIX_ENVIADO, valor, destinoId, null);
+        try {
+            analisarFraude(origem, valor);
+            Transacao t = origem.transferirPara(destino, valor, TipoTransacao.PIX_ENVIADO, TipoTransacao.PIX_RECEBIDO,
+                    descricaoEnviada, descricaoRecebida);
+            aposOperacao(origem);
+            planejamento.aposOperacao(destino);
+            return t;
+        } catch (RuntimeException e) {
+            duplicidade.liberar(reserva);
+            throw e;
+        }
+    }
+
+    /** Compra simulada no cartão virtual (o {@link CartaoService} já conferiu cartão e limite). */
+    public Transacao comprarNoCartao(int contaId, BigDecimal valor, String descricao) {
+        exigirValor(valor);
+        Conta conta = obterConta(contaId);
+        analisarFraude(conta, valor);
+        Transacao t = conta.comprar(valor, descricao);
+        aposOperacao(conta);
+        return t;
+    }
+
     /** A autorização reforçada é exigida para este valor? (o menu pergunta a senha ANTES de chamar a operação) */
     public boolean exigeSenhaReforcada(BigDecimal valor) { return politica.exigeSenha(valor); }
 
@@ -258,7 +292,7 @@ public class BancoService {
         Transacao informada = transacoes.buscarPorProtocolo(chave)
                 .orElseThrow(() -> new BancoException.OperacaoInvalida("Não encontrei nenhuma transação com o protocolo \"" + chave + "\". Confira se copiou o código inteiro."));
         // estornar a perna "recebida" equivale a estornar a transferência inteira (perna "enviada")
-        Transacao original = informada.tipo() == TipoTransacao.TRANSFERENCIA_RECEBIDA
+        Transacao original = informada.tipo() == TipoTransacao.TRANSFERENCIA_RECEBIDA || informada.tipo() == TipoTransacao.PIX_RECEBIDO
                 ? transacoes.buscarPorProtocolo(informada.protocoloRelacionado())
                         .orElseThrow(() -> new BancoException.OperacaoInvalida("Transferência de origem não encontrada."))
                 : informada;
@@ -275,12 +309,12 @@ public class BancoService {
             switch (original.tipo()) {
                 case DEPOSITO, RENDIMENTO -> estorno = conta.estornarDebito(original.valor(), original.protocolo(),
                         "Estorno: " + original.descricao());
-                case SAQUE, TARIFA -> estorno = conta.estornarCredito(original.valor(), original.protocolo(),
+                case SAQUE, TARIFA, COMPRA_CARTAO -> estorno = conta.estornarCredito(original.valor(), original.protocolo(),
                         "Estorno: " + original.descricao());
-                case TRANSFERENCIA_ENVIADA -> {
+                case TRANSFERENCIA_ENVIADA, PIX_ENVIADO -> {
                     String protocoloRecebida = original.protocoloRelacionado();
                     if (transacoes.existeEstornoDe(protocoloRecebida)) {
-                        throw new BancoException.OperacaoInvalida("Esta transferência já foi estornada antes: o valor já voltou para a conta de origem.");
+                        throw new BancoException.OperacaoInvalida((original.tipo() == TipoTransacao.PIX_ENVIADO ? "Este Pix já foi estornado antes" : "Esta transferência já foi estornada antes") + ": o valor já voltou para a conta de origem.");
                     }
                     Conta destino = obterConta(original.contaRelacionadaId());
                     estorno = conta.estornarTransferencia(destino, original.valor(), original.protocolo(), protocoloRecebida);
@@ -325,6 +359,8 @@ public class BancoService {
             case DEPOSITO -> "um depósito de " + v;
             case SAQUE -> "um saque de " + v;
             case TRANSFERENCIA_ENVIADA -> "uma transferência de " + v + (destino == null ? "" : " para a conta #" + destino);
+            case PIX_ENVIADO -> "um Pix de " + v + (destino == null ? "" : " para a conta #" + destino);
+            case COMPRA_CARTAO -> "uma compra de " + v;
             default -> "uma operação de " + v;
         };
     }

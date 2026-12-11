@@ -20,7 +20,8 @@ Contrato 0.1.0. Decisões Q1–Q12.
 - Dashboard de gastos por categoria, evolução do saldo, entradas x saídas.
 - Sessão expira por inatividade (5 min, aviso aos 30 s).
 - Comprovante de qualquer transação, exportável em TXT e PDF.
-- Resultado: _preencher no fim do ciclo (commit, testes, pendências)_.
+- Andamento: ✅ **Back** (Pix, cartões, dashboard, comprovante TXT/PDF, sessão; 89 testes verdes) commitado.
+  🔄 Design, Front e App em andamento.
 
 ## Lote 2 — Pix completo  ⏳
 - Pix agendado (data futura e recorrente mensal), com lista e cancelamento.

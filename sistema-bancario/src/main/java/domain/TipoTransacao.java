@@ -9,7 +9,10 @@ public enum TipoTransacao {
     TARIFA(false, "Tarifa"),
     RENDIMENTO(true, "Rendimento"),
     ESTORNO_CREDITO(true, "Estorno (crédito)"),
-    ESTORNO_DEBITO(false, "Estorno (débito)");
+    ESTORNO_DEBITO(false, "Estorno (débito)"),
+    PIX_ENVIADO(false, "Pix enviado"),
+    PIX_RECEBIDO(true, "Pix recebido"),
+    COMPRA_CARTAO(false, "Compra no cartão");
 
     private final boolean credito;
     private final String rotulo;
@@ -26,6 +29,7 @@ public enum TipoTransacao {
 
     /** Tipos que contam como "gasto" no planejamento financeiro. */
     public boolean ehGasto() {
-        return this == SAQUE || this == TRANSFERENCIA_ENVIADA || this == TARIFA;
+        return this == SAQUE || this == TRANSFERENCIA_ENVIADA || this == TARIFA
+                || this == PIX_ENVIADO || this == COMPRA_CARTAO;
     }
 }

@@ -86,11 +86,29 @@ public abstract class Conta {
         return transacoes.get(0);
     }
 
+    /** Compra simulada no cartão virtual: debita como COMPRA_CARTAO (não conta no limite diário de saque). */
+    public synchronized Transacao comprar(BigDecimal valor, String descricao) {
+        exigirOperacional();
+        BigDecimal v = normalizar(valor);
+        BigDecimal saldoAntes = saldo;
+        List<Transacao> transacoes = debitar(v, TipoTransacao.COMPRA_CARTAO, null, null, novoProtocolo(), descricao);
+        gravar(transacoes, List.of(this), () -> saldo = saldoAntes);
+        return transacoes.get(0);
+    }
+
     /**
      * Transfere para outra conta. As duas contas são bloqueadas SEMPRE na mesma ordem (menor id primeiro).
      * Débito e crédito são gravados juntos: ou os dois persistem ou nenhum.
      */
     public Transacao transferirPara(Conta destino, BigDecimal valor) {
+        return transferirPara(destino, valor, TipoTransacao.TRANSFERENCIA_ENVIADA, TipoTransacao.TRANSFERENCIA_RECEBIDA,
+                "Transferência para a conta " + (destino == null ? 0 : destino.id),
+                "Transferência recebida da conta " + id);
+    }
+
+    /** Transferência com tipos e descrições próprios (usada pelo Pix). Mesmas regras e mesmo travamento. */
+    public Transacao transferirPara(Conta destino, BigDecimal valor, TipoTransacao tipoEnviada, TipoTransacao tipoRecebida,
+                                    String descricaoEnviada, String descricaoRecebida) {
         if (destino == null || destino == this || destino.id == this.id) {
             throw new BancoException.OperacaoInvalida(destino == null
                     ? "Informe a conta de destino da transferência."
@@ -109,11 +127,10 @@ public abstract class Conta {
                 String protocoloRecebida = novoProtocolo();
 
                 List<Transacao> transacoes = new ArrayList<>(
-                        debitar(v, TipoTransacao.TRANSFERENCIA_ENVIADA, destino.id, protocoloRecebida, protocoloEnviada,
-                                "Transferência para a conta " + destino.id));
+                        debitar(v, tipoEnviada, destino.id, protocoloRecebida, protocoloEnviada, descricaoEnviada));
                 destino.saldo = destino.saldo.add(v);
-                transacoes.add(Transacao.nova(protocoloRecebida, destino.id, TipoTransacao.TRANSFERENCIA_RECEBIDA, v,
-                        this.id, protocoloEnviada, "Transferência recebida da conta " + this.id));
+                transacoes.add(Transacao.nova(protocoloRecebida, destino.id, tipoRecebida, v,
+                        this.id, protocoloEnviada, descricaoRecebida));
 
                 gravar(transacoes, List.of(this, destino), () -> {
                     this.saldo = saldoAntes;
@@ -304,7 +321,7 @@ public abstract class Conta {
         BigDecimal total = valor.add(tarifa);
         if (saldo.add(limiteChequeEspecial()).compareTo(total) < 0) {
             throw new BancoException.SaldoInsuficiente(mensagemSaldoInsuficiente(
-                    tipo == TipoTransacao.SAQUE ? "sacar" : "transferir", valor, tarifa, total));
+                    tipo == TipoTransacao.SAQUE ? "sacar" : tipo == TipoTransacao.COMPRA_CARTAO ? "pagar" : tipo == TipoTransacao.PIX_ENVIADO ? "enviar por Pix" : "transferir", valor, tarifa, total));
         }
         saldo = saldo.subtract(total);
         List<Transacao> transacoes = new ArrayList<>(2);

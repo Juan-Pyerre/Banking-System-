@@ -75,6 +75,7 @@ public class CartaoService {
 Regras em Q5. `gastoNoMes` = soma das compras do cartão no mês corrente (menos estornos).
 
 ## Dashboard — `servico.DashboardService`
+> 0.1.1: os três records abaixo são classes de nível superior no pacote `servico` (`servico.GastoCategoria` etc.).
 ```java
 public record GastoCategoria(TipoTransacao categoria, BigDecimal total, int quantidade) { }
 public record SaldoDoDia(LocalDate dia, BigDecimal saldo) { }

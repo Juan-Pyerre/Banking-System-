@@ -1,4 +1,4 @@
-# Contrato entre as partes — versão 0.1.0
+# Contrato entre as partes — versão 0.1.1
 
 Só o gerente (Opus) edita esta pasta. Se algo aqui não fecha, **não improvise uma API diferente**: mande mensagem
 ao gerente dizendo o que falta e uma proposta; enquanto isso, trabalhe em outra parte.
@@ -24,3 +24,6 @@ Decisões de negócio: [`../DECISOES.md`](../DECISOES.md) (Q1…Q12).
 
 ## Histórico
 - 0.1.0 (11/12/2026) — primeira versão.
+- 0.1.1 (11/12/2026) — ajustes aceitos do Back: `GastoCategoria`, `SaldoDoDia` e `ResumoMes` são records de nível
+  superior em `servico` (não aninhados); `Aplicacao` expõe também `chavesPix` e `cartoesRepo`; a compra guarda
+  "Cartão #id" na descrição e o repositório preenche `transacao.cartao_id` a partir dela. Back do lote 1 commitado.

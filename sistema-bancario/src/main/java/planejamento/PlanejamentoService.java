@@ -52,7 +52,7 @@ public class PlanejamentoService {
 
     public void definirLimite(int contaId, TipoTransacao categoria, BigDecimal limite) {
         if (!categoria.ehGasto()) {
-            throw new BancoException.OperacaoInvalida("Só dá para definir limite de gasto para: Saque, Transferência enviada e Tarifa. \"" + categoria.rotulo() + "\" não é um gasto.");
+            throw new BancoException.OperacaoInvalida("Só dá para definir limite de gasto para: Saque, Transferência enviada, Tarifa, Pix enviado e Compra no cartão. \"" + categoria.rotulo() + "\" não é um gasto.");
         }
         if (limite == null || limite.signum() <= 0) throw new BancoException.OperacaoInvalida("O limite mensal precisa ser maior que zero. Para não limitar essa categoria, simplesmente não defina um limite.");
         limites.computeIfAbsent(contaId, k -> new EnumMap<>(TipoTransacao.class)).put(categoria, limite);

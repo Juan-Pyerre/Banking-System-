@@ -27,7 +27,7 @@ public class TransacaoRepository {
 
     /** Insere usando uma conexão já aberta (para participar de uma transação JDBC maior). */
     static void inserir(Connection c, Transacao t) throws SQLException {
-        try (PreparedStatement ps = c.prepareStatement("INSERT INTO transacao (" + COLUNAS + ") VALUES (?,?,?,?,?,?,?,?)")) {
+        try (PreparedStatement ps = c.prepareStatement("INSERT INTO transacao (" + COLUNAS + ", cartao_id) VALUES (?,?,?,?,?,?,?,?,?)")) {
             ps.setString(1, t.protocolo());
             ps.setInt(2, t.contaId());
             ps.setString(3, t.tipo().name());
@@ -36,8 +36,18 @@ public class TransacaoRepository {
             if (t.contaRelacionadaId() == null) ps.setNull(6, java.sql.Types.INTEGER); else ps.setInt(6, t.contaRelacionadaId());
             ps.setString(7, t.protocoloRelacionado());
             ps.setString(8, t.descricao());
+            Integer cartaoId = t.tipo() == TipoTransacao.COMPRA_CARTAO ? cartaoDaDescricao(t.descricao()) : null;
+            if (cartaoId == null) ps.setNull(9, java.sql.Types.INTEGER); else ps.setInt(9, cartaoId);
             ps.executeUpdate();
         }
+    }
+
+    private static final java.util.regex.Pattern CARTAO_NA_DESCRICAO = java.util.regex.Pattern.compile("Cartão #(\\d+)");
+
+    /** As compras guardam o cartão na descrição ("Cartão #7 ..."); aqui vira a coluna cartao_id. */
+    static Integer cartaoDaDescricao(String descricao) {
+        java.util.regex.Matcher m = CARTAO_NA_DESCRICAO.matcher(descricao == null ? "" : descricao);
+        return m.find() ? Integer.valueOf(m.group(1)) : null;
     }
 
     public List<Transacao> listarPorConta(int contaId) {

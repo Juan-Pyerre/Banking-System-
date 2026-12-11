@@ -7,6 +7,8 @@ import notificacao.HistoricoNotificacoes;
 import notificacao.Notificador;
 import notificacao.ObservadorArquivoLog;
 import notificacao.ObservadorConsole;
+import persistence.CartaoRepository;
+import persistence.ChavePixRepository;
 import persistence.ClienteRepository;
 import persistence.ConfiguracaoRepository;
 import persistence.ConexaoJdbc;
@@ -18,6 +20,10 @@ import seguranca.PoliticaExigirSenha;
 import servico.AdminService;
 import servico.AgendadorDeTarefas;
 import servico.BancoService;
+import servico.CartaoService;
+import servico.ComprovanteService;
+import servico.DashboardService;
+import servico.PixService;
 import simulacao.SimulacaoConcorrente;
 
 /** Monta (liga) todas as peças do sistema. Usada pelo Main e pelos testes. */
@@ -35,6 +41,12 @@ public class Aplicacao {
     public final AgendadorDeTarefas agendador;
     public final ImportadorOperacoes importador;
     public final SimulacaoConcorrente simulacao;
+    public final ChavePixRepository chavesPix;
+    public final CartaoRepository cartoesRepo;
+    public final PixService pix;
+    public final CartaoService cartoes;
+    public final DashboardService dashboard;
+    public final ComprovanteService comprovantes;
 
     /**
      * @param notificacoesNoConsole imprime os avisos no console (o menu usa true; testes usam false)
@@ -59,5 +71,11 @@ public class Aplicacao {
         this.agendador = new AgendadorDeTarefas(banco, notificador);
         this.importador = new ImportadorOperacoes(banco);
         this.simulacao = new SimulacaoConcorrente(clientes, contas);
+        this.chavesPix = new ChavePixRepository(conexao);
+        this.cartoesRepo = new CartaoRepository(conexao);
+        this.pix = new PixService(banco, chavesPix);
+        this.cartoes = new CartaoService(banco, cartoesRepo);
+        this.dashboard = new DashboardService(banco);
+        this.comprovantes = new ComprovanteService(banco);
     }
 }
