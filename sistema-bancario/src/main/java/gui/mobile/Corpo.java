@@ -23,7 +23,7 @@ final class Corpo extends JPanel {
     static final int LARGURA = CORPO_L + 2 * MARGEM_X;      // 466
     static final int ALTURA = CORPO_A + MARGEM_TOPO + MARGEM_BASE;   // 940
     static final int RAIO_CORPO = 116;  // diâmetro do arco (raio de 58 px)
-    static final Color BORDA_ESCURA = new Color(0x0B0A12);
+    static final Color BORDA_ESCURA = new Color(0x0D0E10);
 
     private final Runnable aoFechar;
     private boolean sobreFechar;
@@ -90,14 +90,14 @@ final class Corpo extends JPanel {
             g.fill(new RoundRectangle2D.Float(x - d + 2, y - d + 12, CORPO_L + 2 * d - 4, CORPO_A + 2 * d - 4, RAIO_CORPO + d, RAIO_CORPO + d));
         }
         // botões laterais
-        g.setColor(new Color(0x2A2A34));
+        g.setColor(new Color(0x2A2D30));
         g.fillRoundRect(x - 3, y + 150, 5, 44, 3, 3);
         g.fillRoundRect(x - 3, y + 206, 5, 64, 3, 3);
         g.fillRoundRect(x + CORPO_L - 2, y + 230, 5, 92, 3, 3);
         // corpo
-        g.setPaint(new GradientPaint(x, y, new Color(0x2B2B36), x + CORPO_L, y + CORPO_A, new Color(0x121218)));
+        g.setColor(new Color(0x1E2124));
         g.fill(new RoundRectangle2D.Float(x, y, CORPO_L, CORPO_A, RAIO_CORPO, RAIO_CORPO));
-        g.setColor(new Color(0x4A4A58));
+        g.setColor(new Color(0x464A4E));
         g.setStroke(new java.awt.BasicStroke(1.5f));
         g.draw(new RoundRectangle2D.Float(x + 0.75f, y + 0.75f, CORPO_L - 1.5f, CORPO_A - 1.5f, RAIO_CORPO, RAIO_CORPO));
         // borda preta ao redor da tela
@@ -108,7 +108,7 @@ final class Corpo extends JPanel {
         g.fill(moldura);
         // botão de fechar (fora da tela)
         java.awt.geom.Ellipse2D b = botaoFechar();
-        g.setColor(new Color(20, 14, 34, sobreFechar ? 235 : 170));
+        g.setColor(new Color(22, 24, 26, sobreFechar ? 235 : 170));
         g.fill(b);
         g.setColor(new Color(255, 255, 255, 60));
         g.draw(b);
@@ -134,9 +134,9 @@ final class Corpo extends JPanel {
             // ilha
             g.setColor(new Color(0x050508));
             g.fillRoundRect((w - 120) / 2, 11, 120, 34, 34, 34);
-            g.setColor(new Color(0x14141C));
+            g.setColor(new Color(0x15171A));
             g.fillOval((w + 120) / 2 - 30, 20, 16, 16);
-            g.setColor(new Color(0x232A44));
+            g.setColor(new Color(0x24282B));
             g.fillOval((w + 120) / 2 - 26, 24, 8, 8);
             // barra de início
             g.setColor(Cores.alfa(Cores.texto(), 170));

@@ -234,7 +234,7 @@ final class TelaInicio extends Tela {
         static JComponent vertical() { return javax.swing.Box.createVerticalGlue() instanceof JComponent c ? c : new JPanel(); }
     }
 
-    /** Cartão de saldo com o gradiente da marca e botão de ocultar. */
+    /** Cartão de saldo em cor sólida de destaque (Q15) e botão de ocultar. */
     private final class CartaoSaldo extends JPanel {
         private final BotaoOlho olho = new BotaoOlho();
 
@@ -258,9 +258,6 @@ final class TelaInicio extends Tela {
             g.setPaint(Tokens.gradienteMarca(0, 0, getWidth(), getHeight()));
             g.fillRoundRect(0, 0, getWidth(), getHeight(), 48, 48);
             g.clip(new java.awt.geom.RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), 48, 48));
-            g.setColor(new java.awt.Color(255, 255, 255, 22));
-            g.fillOval(getWidth() - 110, -60, 190, 190);
-            g.fillOval(getWidth() - 40, 70, 120, 120);
             Conta c = app.conta();
             java.awt.Color branco = java.awt.Color.WHITE;
             g.setColor(new java.awt.Color(255, 255, 255, 215));

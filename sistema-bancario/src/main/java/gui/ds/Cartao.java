@@ -103,9 +103,6 @@ public class Cartao extends JPanel {
         if (gradiente) {
             g.setPaint(Tokens.gradienteMarca(m, m, m + w, m + h));
             g.fill(Desenho.rr(m, m, w, h, r));
-            g.setClip(Desenho.rr(m, m, w, h, r));
-            ondas(g, m, m, w, h);
-            g.setClip(null);
         } else {
             g.setColor(sobre && clicavel ? Tokens.misturar(Tokens.primaria(), Tokens.superficie(), 0.06) : fundoSuperficie());
             g.fill(Desenho.rr(m, m, w, h, r));

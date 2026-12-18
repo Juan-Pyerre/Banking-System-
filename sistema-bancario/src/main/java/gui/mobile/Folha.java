@@ -105,7 +105,7 @@ final class Folha extends JPanel {
 
     @Override protected void paintComponent(Graphics g0) {
         Graphics2D g = (Graphics2D) g0.create();
-        g.setColor(new Color(8, 4, 16, Math.round(150 * progresso)));
+        g.setColor(new Color(10, 12, 14, Math.round(150 * progresso)));
         g.fillRect(0, 0, getWidth(), getHeight());
         g.dispose();
     }

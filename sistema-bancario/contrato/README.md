@@ -1,4 +1,4 @@
-# Contrato entre as partes — versão 0.1.2
+# Contrato entre as partes — versão 0.2.0
 
 Só o gerente (Opus) edita esta pasta. Se algo aqui não fecha, **não improvise uma API diferente**: mande mensagem
 ao gerente dizendo o que falta e uma proposta; enquanto isso, trabalhe em outra parte.
@@ -31,3 +31,5 @@ Decisões de negócio: [`../DECISOES.md`](../DECISOES.md) (Q1…Q12).
   `Tokens.misturar/comAlfa/escuroOuClaro`, `Botao.sucesso`, `Cartao.comGradiente`, `BarraFinaUI`); `JanelaCelular`
   estende `JFrame` sem decoração; o app usa componentes locais de toque em `gui.mobile`; Front criou
   `DialogoSessao`, `PainelMenuLateral`, `PainelPagina`, `PainelFluxo`, `PainelTabelas`. Lote 1 completo.
+- 0.2.0 (18/12/2026) — paleta sóbria (Q15): tokens novos, sem degradês; `Tokens.corDestaque()`; nomes roxos
+  viram aliases depreciados; ícones gerados por `scripts/GerarIcones.java`.

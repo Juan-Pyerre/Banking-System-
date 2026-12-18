@@ -58,8 +58,16 @@ Sistema bancário em **Java** onde várias operações (depósitos, saques e tra
 - **Definir objetivos:** metas de economia (por exemplo, juntar um valor até uma data), com acompanhamento do progresso.
 - **Sistema de notificações:** alertas (console e/ou arquivo de log) para saldo baixo, valor alto, fraude suspeita, lembretes e metas atingidas (padrão *Observer*).
 
+### 💠 Pix, cartões virtuais e painel
+- **Pix:** chaves CPF, e-mail, celular e aleatória (até 5 por conta); envio por chave com confirmação do destinatário (nome mascarado).
+- **Cartões virtuais:** criar, bloquear/desbloquear, limite mensal, ver dados com a senha de transação, cancelar e compra simulada.
+- **Início (dashboard):** gastos do mês por categoria, saldo dos últimos 30 dias, entradas x saídas e últimas transações.
+- **Comprovante** de qualquer transação, exportável em **TXT e PDF**.
+- **Sessão por inatividade:** 5 min sem uso encerram a sessão (aviso 30 s antes, com "Continuar conectado").
+
 ### 🖥️ Interface
 
+- **"Ver como app":** botão no cabeçalho que abre uma janela em formato de celular (390×844) com as telas do app do cliente — Início, Pix, Cartões, Extrato e Perfil — funcionando com os mesmos dados do desktop.
 - **Menu interativo no console:** criar conta, operar, consultar extrato, exportar, agendar e rodar a simulação sem mexer no código.
 
 ---
@@ -96,10 +104,21 @@ java -jar sistema-bancario.jar --relatorio   # gera o relatório "antes e depois
 
 ## 🎨 Identidade visual (JY Bank)
 
-O programa segue a identidade do **JY Bank**: monograma JY (ícone da janela, da barra de tarefas e do `.exe`), paleta
-`#97dffc` · `#858ae3` · `#613dc1` · `#4e148c` · `#2c0735` e a fonte **Roboto** (sem serifa, embutida no programa; licença Apache 2.0).
-Os arquivos da marca ficam em `src/main/resources/imagens` e `src/main/resources/fontes`; o ícone do `.exe` está em `assets/icone.ico`.
-O tema (cores, botões, cartões, tabelas) fica em `src/main/java/gui/Ui.java`.
+Visual **sóbrio, em cores sólidas** (sem degradês e sem cores vivas), igual no desktop e no "Ver como app":
+
+| | Claro | Escuro |
+|---|---|---|
+| Fundo / superfície | `#F4F3F0` / `#FFFFFF` | `#16181A` / `#202326` |
+| Texto / secundário | `#1E2124` / `#5F6368` | `#ECEBE8` / `#A7ABAD` |
+| Borda | `#DAD8D2` | `#33373B` |
+| Destaque (verde-escuro) | `#2F5D4E` | `#3B6A5A` (texto `#8FB8A8`) |
+| Cabeçalho, cartão virtual | grafite `#23272A` | grafite `#23272A` |
+| Sucesso · erro · alerta | `#356B4C` · `#A23B33` · `#94512A` | `#86BC97` · `#E3928A` · `#D9A27A` |
+
+Gráficos usam só verdes e cinzas. Todo texto tem contraste **AA (4,5:1)** nos dois temas, conferido por teste automático.
+O **monograma JY** (quadrado grafite, letras claras e traço verde) é gerado por código em `scripts/GerarIcones.java`
+(ícones da janela, logo e `assets/icone.ico` do `.exe`). Fonte **Roboto** embutida (licença Apache 2.0).
+Os tokens de design ficam em `src/main/java/gui/ds/Tokens.java`; as decisões estão em `DECISOES.md` (Q15).
 
 ## 🖼️ Telas e perfis
 
@@ -112,7 +131,7 @@ Ao abrir o programa aparece a **tela inicial**, onde se escolhe o perfil:
 
 **Área do administrador** (menu lateral, uma seção por assunto): Visão geral · Clientes e contas · Alertas e segurança · Simulação concorrente · Importar operações · Rendimento da poupança · Configurações.
 
-**Conta do cliente** (abas): Operações · Extrato (filtros, estorno, exportação) · Agendamentos · Planejamento (lembretes, limites, objetivos) · Minhas contas · Notificações. Dá para **abrir a mesma conta em duas janelas** e operar nas duas ao mesmo tempo.
+**Conta do cliente** (menu lateral): Início · Pix · Cartões · Operações · Extrato (filtros, estorno, exportação) · Agendamentos · Planejamento (lembretes, limites, objetivos) · Minhas contas · Notificações. Dá para **abrir a mesma conta em duas janelas** e operar nas duas ao mesmo tempo.
 
 **Tema claro e escuro:** botão no cabeçalho de qualquer janela (e em Configurações). A escolha fica salva para a próxima abertura.
 
@@ -126,12 +145,14 @@ Os avisos do sistema (fraude, saldo baixo, meta atingida…) aparecem como cart�
 |---|---|
 | `domain` | `Conta`, `ContaCorrente`, `ContaPoupanca`, `Cliente`, `Transacao` (imutável), `BancoException` — sem threads e sem SQL |
 | `persistence` | `ContaRepository`, `TransacaoRepository`, `ClienteRepository` (JDBC), `RegistroOperacoesJdbc` (commit/rollback) |
-| `servico` | `BancoService` (casos de uso), `AgendadorDeTarefas` (transferências agendadas e rendimento) |
+| `servico` | `BancoService` (casos de uso), `PixService`, `CartaoService`, `DashboardService`, `ComprovanteService`, `SessaoCliente`, `AgendadorDeTarefas` (transferências agendadas e rendimento) |
 | `seguranca` | `Credencial` (hash + salt), `PoliticaDeValorAlto` (*Strategy*), detectores de fraude e duplicidade |
 | `notificacao` | `Notificador` + observadores de console, arquivo e histórico (*Observer*) |
 | `planejamento` | limites de gasto, objetivos, lembretes mensais |
 | `arquivo` | exportação (TXT/CSV/JSON) e importação de operações |
 | `simulacao` | `OperacaoBancariaThread`, `SimulacaoConcorrente`, `ContaInsegura` (race condition de propósito), `DemonstracaoDeadlock` |
+| `gui.ds` | sistema de design: tokens, tema, ícones vetoriais, cartões, botões, campos e gráficos |
+| `gui.mobile` | janela "Ver como app" (celular) e as telas do app |
 | `gui` | interface gráfica (Swing): `JanelaPrincipal`, `TelaInicio`, `TelaUsuario`, `TelaAdmin` (+ seções), `PainelConta`, `PainelExtrato`, tema claro/escuro em `Ui`… |
 | `app` | `Main`, `MenuPrincipal` (modo texto), `Aplicacao` (liga as peças) |
 
@@ -143,7 +164,7 @@ Os avisos do sistema (fraude, saldo baixo, meta atingida…) aparecem como cart�
 - **Extrato exportado de exemplo:** `docs/extrato_exemplo.txt`
 - **Capturas das telas:** `docs/telas/`
 - **Relatório do que falta fazer:** `docs/RELATORIO_PENDENCIAS.md`
-- **Testes JUnit:** `src/test/java` (44 testes, incluindo concorrência, senha do administrador, mensagens e montagem das telas nos dois temas)
+- **Testes JUnit:** `src/test/java` (110 testes, incluindo concorrência, Pix, cartões, comprovante, sessão, contraste do tema e montagem das telas do desktop e do app nos dois temas). Sem Maven: `scripts\testar.ps1` (Windows) ou `bash scripts/testar.sh` (Linux)
 
 ## 📥 Formato do CSV de importação
 

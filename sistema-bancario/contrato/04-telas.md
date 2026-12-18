@@ -28,7 +28,7 @@ public final class MonitorInatividade {            // dono: Front; usado também
   `JanelaCelular.abrir(app, contaAtual)`; fora, `JanelaCelular.abrir(app, null)`.
 - **Conta do cliente** (`PainelConta`): trocar as abas por **menu lateral** com ícones: Início, Pix, Cartões,
   Operações, Extrato, Agendamentos, Planejamento, Minhas contas, Notificações.
-  - **Início** (`PainelInicio`): cartão de saldo com gradiente da marca e botão olho para ocultar; ações rápidas;
+  - **Início** (`PainelInicio`): cartão de saldo em cor sólida de destaque (Q15) e botão olho para ocultar; ações rápidas;
     rosca de gastos por categoria do mês + legenda; linha da evolução do saldo (30 dias); entradas x saídas;
     últimas 5 transações (clicar abre o comprovante).
   - **Pix** (`PainelPix`): enviar (chave → consultar → confirmar destinatário → valor/mensagem → senha se

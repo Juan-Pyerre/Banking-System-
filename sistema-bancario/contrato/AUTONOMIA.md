@@ -26,7 +26,7 @@ Vale para o gerente (Opus) rodando sozinho — no PC do Juan ou numa tarefa agen
   - `03-design.md`: componentes novos de `gui.ds`;
   - `04-telas.md`: telas do desktop e do app celular.
 - A divisão de arquivos de `01-arquivos.md` não muda sem motivo forte.
-- Identidade: Q10 e Q13 (nada de marca, cores ou textos de bancos reais).
+- Identidade: Q15 (paleta sóbria, cores sólidas) e Q13 (nada de marca, cores ou textos de bancos reais).
 
 ## 3. Rodar os 4 agentes (Sonnet)
 - No PC: sessões `jybank-design`, `jybank-front`, `jybank-app`, `jybank-back` na mesma pasta, sem worktree.

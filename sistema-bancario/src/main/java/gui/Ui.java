@@ -254,11 +254,11 @@ final class Ui {
                 texto = Color.WHITE;
                 borda = new Color(255, 255, 255, 110);
             } else if (!isEnabled()) {
-                fundo = principal ? (Tema.escuro() ? new Color(0x3A2F52) : new Color(0xD3CFE3)) : CARTAO;
-                texto = Tema.escuro() ? new Color(0x7A7094) : new Color(0x9A95B3);
+                fundo = principal ? (Tema.escuro() ? new Color(0x303437) : new Color(0xD6D4CF)) : CARTAO;
+                texto = Tema.escuro() ? new Color(0x7C8185) : new Color(0x8E9290);
                 borda = principal ? null : BORDA;
             } else if (principal) {
-                fundo = m.isPressed() ? ROXO_PROFUNDO : m.isRollover() ? new Color(0x7550D6) : ROXO;
+                fundo = m.isPressed() ? Tokens.primariaPressionada() : m.isRollover() ? Tokens.primariaHover() : Tokens.primaria();
                 texto = Color.WHITE;
             } else {
                 fundo = m.isPressed() ? SEC_PRESSIONADO : m.isRollover() ? SEC_HOVER : SEC_FUNDO;

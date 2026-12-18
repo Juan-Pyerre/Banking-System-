@@ -82,7 +82,7 @@ public class GraficoBarras extends JComponent {
                 double bh = b.valor() <= 0 ? 0 : Math.max(6, area * b.valor() / max * prog);
                 Color cor = b.cor() != null ? b.cor() : Tokens.primaria();
                 if (bh > 0) {
-                    g.setPaint(new java.awt.GradientPaint(0, (float) (base - bh), cor, 0, base, Tokens.misturar(cor, Tokens.superficie(), 0.62)));
+                    g.setColor(cor);
                     g.fill(topoArredondado(cx - bw / 2, base - bh, bw, bh));
                     g.setPaint(null);
                     g.setColor(Tokens.texto());

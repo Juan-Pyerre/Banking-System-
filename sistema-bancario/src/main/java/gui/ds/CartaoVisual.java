@@ -43,24 +43,16 @@ public class CartaoVisual extends JComponent {
         double raio = 18 * s;
         boolean inativo = bloqueado || cancelado;
 
-        Desenho.sombra(g, x + 4, y + 4, w - 8, h - 8, raio, 6, 6, Tokens.comAlfa(Tokens.NOITE, 90));
+        Desenho.sombra(g, x + 4, y + 4, w - 8, h - 8, raio, 6, 6, Tokens.comAlfa(Tokens.GRAFITE, 90));
         java.awt.Shape forma = Desenho.rr(x, y, w, h, raio);
-        if (inativo) {
-            g.setPaint(new GradientPaint(x, y, new Color(0x5B5870), x + w, y + h, new Color(0x2E2C3C)));
-        } else {
-            g.setPaint(new GradientPaint(x, y, Tokens.NOITE, x + w, y + h, new Color(0x6A45CC)));
-        }
+        // cartão sólido (Q15): grafite com uma faixa verde discreta; inativo em cinza
+        g.setColor(inativo ? new Color(0x5E6266) : Tokens.GRAFITE);
         g.fill(forma);
         g.setClip(forma);
         if (!inativo) {
-            g.setPaint(new RadialGradientPaint((float) (x + w * 0.85), (float) (y + h * 0.1), (float) (w * 0.7),
-                    new float[] {0f, 1f}, new Color[] {new Color(151, 223, 252, 90), new Color(151, 223, 252, 0)}));
-            g.fillRect(x, y, w, h);
-            g.setPaint(new RadialGradientPaint((float) (x + w * 0.1), (float) (y + h * 1.0), (float) (w * 0.6),
-                    new float[] {0f, 1f}, new Color[] {new Color(133, 138, 227, 110), new Color(133, 138, 227, 0)}));
-            g.fillRect(x, y, w, h);
+            g.setColor(Tokens.VERDE);
+            g.fill(new java.awt.geom.Rectangle2D.Double(x, y + h - 10 * s, w, 10 * s));
         }
-        Cartao.ondas(g, x, y, w, h);
         g.setClip(null);
         g.setColor(new Color(255, 255, 255, 40));
         g.setStroke(new BasicStroke((float) Math.max(1, s)));
@@ -79,9 +71,9 @@ public class CartaoVisual extends JComponent {
 
         // chip
         double cx = px, cy = y + 62 * s, cw = 40 * s, ch = 30 * s;
-        g.setPaint(new GradientPaint((float) cx, (float) cy, new Color(0xF4D68A), (float) (cx + cw), (float) (cy + ch), new Color(0xC99A3E)));
+        g.setColor(new Color(0xB8BCB9));   // chip prateado, sólido
         g.fill(Desenho.rr(cx, cy, cw, ch, 6 * s));
-        g.setColor(new Color(120, 85, 20, 150));
+        g.setColor(new Color(70, 74, 72, 160));
         g.setStroke(new BasicStroke((float) Math.max(0.8, s * 0.9)));
         g.draw(Desenho.rr(cx, cy, cw, ch, 6 * s));
         g.drawLine((int) cx, (int) (cy + ch / 2), (int) (cx + cw), (int) (cy + ch / 2));
@@ -112,12 +104,12 @@ public class CartaoVisual extends JComponent {
         g.drawString(validade, (float) (x + w - 22 * s - g.getFontMetrics().stringWidth(validade)), (float) (y + 174 * s));
 
         if (inativo) {
-            g.setColor(new Color(20, 15, 30, 110));
+            g.setColor(new Color(18, 20, 22, 110));
             g.fill(forma);
             double d = 40 * s, bx = x + w - 22 * s - d, by = y + 56 * s;
             g.setColor(new Color(255, 255, 255, 235));
             g.fill(new Ellipse2D.Double(bx, by, d, d));
-            Icones.icone(cancelado ? Icones.Nome.FECHAR : Icones.Nome.CADEADO, (int) (22 * s), new Color(0x2E2C3C))
+            Icones.icone(cancelado ? Icones.Nome.FECHAR : Icones.Nome.CADEADO, (int) (22 * s), Tokens.GRAFITE)
                     .paintIcon(this, g, (int) (bx + (d - 22 * s) / 2), (int) (by + (d - 22 * s) / 2));
             g.setColor(Color.WHITE);
             g.setFont(Tokens.fonte(Font.BOLD, (float) (9 * s)));

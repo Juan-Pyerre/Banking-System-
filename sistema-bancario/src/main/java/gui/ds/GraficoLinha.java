@@ -80,7 +80,7 @@ public class GraficoLinha extends JComponent {
         area.lineTo(xs[0], base);
         area.closePath();
         Color c = Tokens.primaria();
-        g.setPaint(new GradientPaint(0, topo, Tokens.comAlfa(c, Tema.escuro() ? 90 : 70), 0, base, Tokens.comAlfa(c, 0)));
+        g.setColor(Tokens.comAlfa(c, Tema.escuro() ? 46 : 32));
         g.fill(area);
         g.setPaint(null);
         g.setColor(c);

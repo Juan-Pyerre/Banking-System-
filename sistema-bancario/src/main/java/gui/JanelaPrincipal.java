@@ -166,7 +166,7 @@ class JanelaPrincipal extends JFrame implements Reconstruivel {
         conteudo.revalidate();
         conteudo.repaint();
         acoes.revalidate();
-        acoes.repaint();
+        getContentPane().repaint();   // troca de tema: repinta o cabeçalho inteiro, não só os botões
         if (atual.vigiada()) vigia = DialogoSessao.vigiar(this, this::sessaoExpirou);
     }
 

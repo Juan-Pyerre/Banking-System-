@@ -12,12 +12,19 @@ import java.util.Map;
 public final class Tokens {
     private Tokens() { }
 
-    // ---- marca (iguais nos dois temas)
-    public static final Color NOITE = new Color(0x2C0735);
-    public static final Color ROXO_PROFUNDO = new Color(0x4E148C);
-    public static final Color ROXO = new Color(0x613DC1);
-    public static final Color LILAS = new Color(0x858AE3);
-    public static final Color CIANO = new Color(0x97DFFC);
+    // ---- marca (iguais nos dois temas) — paleta sóbria (Q15): grafite, verde-escuro e neutros quentes
+    public static final Color GRAFITE = new Color(0x23272A);
+    public static final Color VERDE = new Color(0x2F5D4E);
+    public static final Color VERDE_ESCURO = new Color(0x264C40);
+    public static final Color VERDE_CLARO = new Color(0x5E8C7C);
+    public static final Color SALVIA = new Color(0x9DBDB0);
+
+    // nomes antigos (paleta roxa, Q10), mantidos só para compatibilidade: apontam para a paleta sóbria
+    /** @deprecated use {@link #GRAFITE} */ @Deprecated public static final Color NOITE = GRAFITE;
+    /** @deprecated use {@link #VERDE_ESCURO} */ @Deprecated public static final Color ROXO_PROFUNDO = VERDE_ESCURO;
+    /** @deprecated use {@link #VERDE} */ @Deprecated public static final Color ROXO = VERDE;
+    /** @deprecated use {@link #VERDE_CLARO} */ @Deprecated public static final Color LILAS = VERDE_CLARO;
+    /** @deprecated use {@link #SALVIA} */ @Deprecated public static final Color CIANO = SALVIA;
 
     // ---- espaçamento (px)
     public static final int ESP_1 = 4, ESP_2 = 8, ESP_3 = 12, ESP_4 = 16, ESP_5 = 24, ESP_6 = 32, ESP_7 = 48;
@@ -29,29 +36,29 @@ public final class Tokens {
     private static Color c(int rgb, int alfa) { return new Color((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, alfa); }
     private static Color t(Color claro, Color escuro) { return Tema.escuro() ? escuro : claro; }
 
-    private static final Color FUNDO_C = c(0xF5F3FB), FUNDO_E = c(0x120A1F);
-    private static final Color SUP_C = c(0xFFFFFF), SUP_E = c(0x1D1232);
-    private static final Color SUP_ALTA_C = c(0xFFFFFF), SUP_ALTA_E = c(0x2A1B47);
-    private static final Color CAMPO_C = c(0xF3F0FB), CAMPO_E = c(0x150C25);
-    private static final Color TEXTO_C = c(0x1B1530), TEXTO_E = c(0xF2EEFB);
-    private static final Color SUAVE_C = c(0x5E5979), SUAVE_E = c(0xB6AED2);
-    private static final Color BORDA_C = c(0xDCD6F0), BORDA_E = c(0x3B2B5C);
-    private static final Color DIV_C = c(0xECE8F8), DIV_E = c(0x2E2049);
-    private static final Color PRIM_C = ROXO, PRIM_E = c(0x6D49D6);
-    private static final Color PRIM_H_C = c(0x7048D3), PRIM_H_E = c(0x7E5CE6);
-    private static final Color PRIM_P_C = ROXO_PROFUNDO, PRIM_P_E = c(0x5836B5);
-    private static final Color ACENTO_C = c(0x5B34BA), ACENTO_E = CIANO;
-    private static final Color OK_C = c(0x0B7A52), OK_E = c(0x3DDC97);
-    private static final Color ERRO_C = c(0xC2253F), ERRO_E = c(0xFF7D95);
-    private static final Color AVISO_C = c(0x935200), AVISO_E = c(0xFFB84D);
-    private static final Color INFO_C = c(0x2F55C8), INFO_E = c(0x8FB5FF);
-    private static final Color OK_F_C = c(0xE2F6EE), OK_F_E = c(0x12382B);
-    private static final Color ERRO_F_C = c(0xFCE6EA), ERRO_F_E = c(0x45182A);
-    private static final Color AVISO_F_C = c(0xFFF0D6), AVISO_F_E = c(0x45300F);
-    private static final Color INFO_F_C = c(0xE4ECFF), INFO_F_E = c(0x1A2B52);
-    private static final Color SOMBRA_C = c(0x3C1E78, 28), SOMBRA_E = c(0x000000, 90);
-    private static final Color SEL_C = c(0xE7E1F9), SEL_E = c(0x3A2B66);
-    private static final Color TRILHO_C = c(0xE7E2F5), TRILHO_E = c(0x30214D);
+    private static final Color FUNDO_C = c(0xF4F3F0), FUNDO_E = c(0x16181A);
+    private static final Color SUP_C = c(0xFFFFFF), SUP_E = c(0x202326);
+    private static final Color SUP_ALTA_C = c(0xFFFFFF), SUP_ALTA_E = c(0x2A2D31);
+    private static final Color CAMPO_C = c(0xFAF9F7), CAMPO_E = c(0x1B1D20);
+    private static final Color TEXTO_C = c(0x1E2124), TEXTO_E = c(0xECEBE8);
+    private static final Color SUAVE_C = c(0x5F6368), SUAVE_E = c(0xA7ABAD);
+    private static final Color BORDA_C = c(0xDAD8D2), BORDA_E = c(0x33373B);
+    private static final Color DIV_C = c(0xE9E7E2), DIV_E = c(0x2A2D31);
+    private static final Color PRIM_C = VERDE, PRIM_E = c(0x3B6A5A);
+    private static final Color PRIM_H_C = VERDE_ESCURO, PRIM_H_E = c(0x447565);
+    private static final Color PRIM_P_C = c(0x1F3F35), PRIM_P_E = c(0x325A4C);
+    private static final Color ACENTO_C = VERDE, ACENTO_E = c(0x8FB8A8);
+    private static final Color OK_C = c(0x356B4C), OK_E = c(0x86BC97);
+    private static final Color ERRO_C = c(0xA23B33), ERRO_E = c(0xE3928A);
+    private static final Color AVISO_C = c(0x94512A), AVISO_E = c(0xD9A27A);
+    private static final Color INFO_C = c(0x4D5A56), INFO_E = c(0xB3BDB9);
+    private static final Color OK_F_C = c(0xE6EFE9), OK_F_E = c(0x1F2E26);
+    private static final Color ERRO_F_C = c(0xF5E5E3), ERRO_F_E = c(0x3A2422);
+    private static final Color AVISO_F_C = c(0xF4EAE1), AVISO_F_E = c(0x382A20);
+    private static final Color INFO_F_C = c(0xECEDEA), INFO_F_E = c(0x272A2C);
+    private static final Color SOMBRA_C = c(0x000000, 20), SOMBRA_E = c(0x000000, 90);
+    private static final Color SEL_C = c(0xE2EAE6), SEL_E = c(0x2D3B36);
+    private static final Color TRILHO_C = c(0xE6E4DF), TRILHO_E = c(0x2E3236);
 
     public static Color fundo() { return t(FUNDO_C, FUNDO_E); }
     public static Color superficie() { return t(SUP_C, SUP_E); }
@@ -79,14 +86,22 @@ public final class Tokens {
     public static Color selecao() { return t(SEL_C, SEL_E); }
     public static Color trilho() { return t(TRILHO_C, TRILHO_E); }
 
-    private static final Color[] CAT_C = {c(0x613DC1), c(0x0E8FA3), c(0xD6336C), c(0xD9822B), c(0x2F7DE1), c(0x2E9E6B)};
-    private static final Color[] CAT_E = {c(0x9B7BFF), c(0x4FD1E8), c(0xFF6FA1), c(0xFFB454), c(0x6AA4FF), c(0x4EDC9C)};
+    // gráficos: só verdes e cinzas (Q15), com luminâncias bem separadas
+    private static final Color[] CAT_C = {c(0x2F5D4E), c(0x8A9590), c(0x6F9C8A), c(0x3E4448), c(0xB9C9C1), c(0x5B6B64)};
+    private static final Color[] CAT_E = {c(0x7FAE9C), c(0xC4CAC6), c(0x4C7A69), c(0x8E9692), c(0xA9C9BC), c(0x5E6663)};
 
-    /** Seis cores distinguíveis para gráficos. */
+    /** Seis tons distinguíveis para gráficos. */
     public static Color[] categorias() { return (Tema.escuro() ? CAT_E : CAT_C).clone(); }
 
+    /** Cor sólida dos destaques (cartão de saldo, avatar, cabeçalhos): sem degradê (Q15). */
+    public static Color corDestaque() { return Tema.escuro() ? c(0x2C4A40) : VERDE; }
+
+    /**
+     * Mantido pela API (0.1.x): devolve uma pintura <b>sólida</b> na cor de destaque. O nome ficou, o degradê saiu (Q15).
+     */
     public static GradientPaint gradienteMarca(float x0, float y0, float x1, float y1) {
-        return new GradientPaint(x0, y0, ROXO_PROFUNDO, x1, y1, Tema.escuro() ? c(0x7A55E0) : ROXO);
+        Color cor = corDestaque();
+        return new GradientPaint(x0, y0, cor, x1, y1, cor);
     }
 
     // ---- tipografia

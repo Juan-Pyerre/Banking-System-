@@ -72,7 +72,7 @@ antiga fica riscada e a nova ganha número novo. O detalhe técnico (assinaturas
 - Navegação por **abas inferiores**: Início, Pix, Cartões, Extrato, Perfil. Segue o tema claro/escuro.
 - Em telas baixas (altura útil < 940 px) a janela é reduzida proporcionalmente para caber.
 
-## Q10. Visual
+## Q10. Visual  — ~~paleta roxa substituída pela Q15~~
 - Identidade JY Bank: `#97DFFC #858AE3 #613DC1 #4E148C #2C0735`, fonte Roboto.
 - Tokens únicos (cores por tema, espaçamento em múltiplos de 4, raios 8/12/16/24, tipografia em 6 níveis).
 - Contraste mínimo **4,5:1** para texto normal nos dois temas (teste automatizado).
@@ -104,3 +104,18 @@ antiga fica riscada e a nova ganha número novo. O detalhe técnico (assinaturas
 - Se algo falhar na revisão, devolve ao agente; se não der para corrigir no ciclo, **não commita** a parte
   quebrada e anota o motivo no ROADMAP.
 - Protocolo completo em [`contrato/AUTONOMIA.md`](contrato/AUTONOMIA.md) (funciona também na nuvem, em Linux).
+
+## Q15. Paleta sóbria (pedido do Juan, 18/12/2026) — substitui a paleta roxa da Q10
+- Nada muito colorido: **sem roxo, azul, amarelo nem cores vivas**. Cores sólidas: **sem degradês, ondas ou brilhos**
+  em cabeçalhos, cartão de saldo, avatar, cartões virtuais e gráficos.
+- Claro: fundo `#F4F3F0`, superfície `#FFFFFF`, borda `#DAD8D2`, texto `#1E2124`, texto secundário `#5F6368`.
+- Escuro: fundo `#16181A`, superfície `#202326`, borda `#33373B`, texto `#ECEBE8`, texto secundário `#A7ABAD`.
+- Destaque: verde-escuro `#2F5D4E` (hover `#264C40`); no escuro, botão `#3B6A5A` e texto de destaque `#8FB8A8`.
+  Cartão de saldo/avatar em verde sólido (`#2F5D4E` claro, `#2C4A40` escuro). Grafite `#23272A` para cabeçalhos e
+  cartão virtual.
+- Estados em tons fechados: sucesso `#356B4C`, erro `#A23B33`, alerta em terracota `#94512A` (no lugar do amarelo);
+  informação em cinza-esverdeado `#4D5A56`.
+- Gráficos só em verdes e cinzas (`Tokens.categorias()`).
+- Monograma: quadrado grafite, "JY" claro e traço verde, gerado por `scripts/GerarIcones.java` (PNGs, logo e `.ico`).
+- Contraste AA (4,5:1) continua obrigatório nos dois temas. Vale para o desktop e o "Ver como app".
+- Os nomes antigos `Tokens.ROXO`, `NOITE` etc. ficam como aliases depreciados que apontam para a paleta nova.

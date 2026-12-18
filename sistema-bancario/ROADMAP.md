@@ -1,6 +1,6 @@
 # ROADMAP do JY Bank
 
-Backlog priorizado. Referência de **escopo**: um app completo de banco brasileiro de grande porte (Q13). A
+Backlog priorizado. Visual: paleta sóbria da Q15 (cores sólidas, sem roxo/azul/amarelo). Referência de **escopo**: um app completo de banco brasileiro de grande porte (Q13). A
 identidade continua 100% JY Bank: sem nome, logo, cores ou textos de outros bancos.
 
 Status: ✅ feito · 🔄 em andamento · ⏳ pendente · ⚠️ bloqueado (motivo ao lado)
@@ -23,6 +23,10 @@ Contrato 0.1.0. Decisões Q1–Q12.
 - Resultado: Back em `d86a419`; telas (gui.ds, desktop, app celular) no commit seguinte. 110 testes verdes.
 - Não verificado em janela aberta: arrastar/teclado do celular, hover/animações, expiração real de 5 min.
 - Conhecido: `TelasTest` falhou de forma intermitente (ClassCastException no Nimbus) em 12/12; 18/12 passou.
+
+## Lote 1.1 — Paleta sóbria  ✅
+- Q15: tokens novos (grafite, verde-escuro, neutros), sem degradês/ondas, gráficos em verde e cinza, monograma JY
+  regerado por código, capturas e README atualizados. Corrigido: cabeçalho não repintava ao trocar o tema.
 
 ## Lote 2 — Pix completo  ⏳
 - Pix agendado (data futura e recorrente mensal), com lista e cancelamento.
@@ -79,4 +83,5 @@ Contrato 0.1.0. Decisões Q1–Q12.
 ## Histórico de ciclos
 | Ciclo | Data | Lote | Commit | Resultado |
 |---|---|---|---|---|
-| 1 | 11–18/12/2026 | Lote 1 | d86a419 + telas | ✅ 110 testes |
+| 1 | 11–18/12/2026 | Lote 1 | d86a419, 43222db | ✅ 110 testes |
+| 2 | 18/12/2026 | Lote 1.1 (paleta sóbria) | _este commit_ | ✅ 110 testes, conferido na janela real |

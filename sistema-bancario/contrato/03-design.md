@@ -1,4 +1,4 @@
-# 03 — Design: pacote `gui.ds` (contrato 0.1.0)
+# 03 — Design: pacote `gui.ds` (contrato 0.2.0 — paleta sóbria Q15)
 
 Dono: **jybank-design**. Tudo abaixo é `public` no pacote `gui.ds`. Front usa `gui.ds` e o `Ui` antigo; App usa
 **só** `gui.ds` (não enxerga o `gui` package-private). Todo componente lê as cores **na hora de pintar**
@@ -12,8 +12,9 @@ Dono: **jybank-design**. Tudo abaixo é `public` no pacote `gui.ds`. Front usa `
 
 ## `Tokens` (classe final, só estáticos)
 ```java
-// marca (fixas)
-public static final Color NOITE, ROXO_PROFUNDO, ROXO, LILAS, CIANO;
+// marca (fixas) — Q15: GRAFITE, VERDE, VERDE_ESCURO, VERDE_CLARO, SALVIA
+// (NOITE, ROXO_PROFUNDO, ROXO, LILAS, CIANO ficam como aliases @Deprecated)
+public static Color corDestaque();          // cor sólida de cartão de saldo/avatar/cabeçalho
 // por tema (métodos, mudam com Tema)
 public static Color fundo(), superficie(), superficieAlta() /* cartão elevado, folhas */, campo(),
                     texto(), textoSuave(), textoSobrePrimaria(), borda(), divisor(),
@@ -22,7 +23,7 @@ public static Color fundo(), superficie(), superficieAlta() /* cartão elevado, 
                     sucessoFundo(), erroFundo(), avisoFundo(), infoFundo(),   // fundos suaves de chip/alerta
                     sombra(), selecao(), trilho();
 public static Color[] categorias();          // 6 cores para gráficos, distinguíveis nos dois temas
-public static GradientPaint gradienteMarca(float x0, float y0, float x1, float y1);
+public static GradientPaint gradienteMarca(float x0, float y0, float x1, float y1); // Q15: devolve pintura SÓLIDA
 // espaçamento (px)
 public static final int ESP_1 = 4, ESP_2 = 8, ESP_3 = 12, ESP_4 = 16, ESP_5 = 24, ESP_6 = 32, ESP_7 = 48;
 // raios
