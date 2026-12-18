@@ -42,7 +42,7 @@ class PainelSimulacao extends JPanel {
 
         JPanel topo = new JPanel(new BorderLayout(0, 6));
         topo.add(Ui.formularioHorizontal("Contas", contas, "Threads", threads, "Operações por thread", operacoes), BorderLayout.NORTH);
-        JPanel botoesPainel = new JPanel(new GridLayout(1, 5, 6, 0));
+        JPanel botoesPainel = new PainelFluxo(java.awt.FlowLayout.LEFT, 6, 6);
         botoesPainel.add(registrar(Ui.botao("Sem sincronização", () -> simular(false, false))));
         botoesPainel.add(registrar(Ui.botao("Com sincronização", () -> simular(true, false))));
         botoesPainel.add(registrar(Ui.botao("Com sincronização + banco", () -> simular(true, true))));

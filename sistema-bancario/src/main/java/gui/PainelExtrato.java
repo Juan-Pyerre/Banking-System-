@@ -113,6 +113,13 @@ class PainelExtrato extends JPanel {
         acoes.add(rotulo(permitirEstorno ? "      Exportar como" : "Exportar como"));
         acoes.add(formato);
         acoes.add(Ui.botaoSec("Exportar extrato…", this::exportar));
+        acoes.add(Ui.botaoSec("Ver comprovante", this::verComprovante));
+        tabela.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override public void mouseClicked(java.awt.event.MouseEvent e) {
+                if (e.getClickCount() == 2 && tabela.getSelectedRow() >= 0) verComprovante();
+            }
+        });
+        PainelTabelas.dicaNasCelulas(tabela);
 
         totais.setForeground(Ui.TEXTO_SUAVE);
         JPanel rodape = new JPanel(new BorderLayout());
@@ -172,6 +179,15 @@ class PainelExtrato extends JPanel {
                         + Dinheiro.formatar(creditos) + "   ·   saídas " + Dinheiro.formatar(debitos));
             }
         });
+    }
+
+    /** Abre o comprovante da transação selecionada (também por duplo clique na linha). */
+    private void verComprovante() {
+        int linha = tabela.getSelectedRow();
+        if (linha < 0) {
+            throw new BancoException.OperacaoInvalida("Clique em uma linha do extrato para escolher de qual transação quer o comprovante.");
+        }
+        DialogoComprovante.mostrar(this, app, (String) modelo.getValueAt(linha, 4));
     }
 
     private void estornar() {

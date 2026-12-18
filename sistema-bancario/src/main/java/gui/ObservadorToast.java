@@ -1,6 +1,6 @@
 package gui;
 
-import java.awt.Color;
+import gui.ds.Avisos;
 import javax.swing.SwingUtilities;
 import notificacao.Notificacao;
 import notificacao.ObservadorDeNotificacao;
@@ -9,13 +9,13 @@ import notificacao.ObservadorDeNotificacao;
 public class ObservadorToast implements ObservadorDeNotificacao {
     @Override
     public void aoNotificar(Notificacao n) {
-        Color cor = switch (n.tipo()) {
-            case FRAUDE_SUSPEITA, CONTA_BLOQUEADA, DUPLICIDADE -> Ui.VERMELHO;
-            case VALOR_ALTO, SALDO_BAIXO, LIMITE_GASTO -> Ui.LARANJA;
-            case META_ATINGIDA, TRANSFERENCIA_AGENDADA -> Ui.VERDE;
-            default -> Ui.LILAS;
+        Avisos.Tipo tipo = switch (n.tipo()) {
+            case FRAUDE_SUSPEITA, CONTA_BLOQUEADA, DUPLICIDADE -> Avisos.Tipo.ERRO;
+            case VALOR_ALTO, SALDO_BAIXO, LIMITE_GASTO -> Avisos.Tipo.AVISO;
+            case META_ATINGIDA, TRANSFERENCIA_AGENDADA -> Avisos.Tipo.SUCESSO;
+            default -> Avisos.Tipo.INFO;
         };
         String titulo = n.tipo().rotulo() + (n.contaId() == null ? "" : "  ·  conta " + n.contaId());
-        SwingUtilities.invokeLater(() -> Toast.mostrar(titulo, n.mensagem(), cor));
+        SwingUtilities.invokeLater(() -> Toast.mostrar(titulo, n.mensagem(), tipo));
     }
 }

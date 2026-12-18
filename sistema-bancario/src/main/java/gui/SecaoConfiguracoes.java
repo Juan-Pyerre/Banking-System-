@@ -35,7 +35,7 @@ class SecaoConfiguracoes extends JPanel {
         botoesTema.setOpaque(false);
         botoesTema.add(Ui.escuro() ? Ui.botaoSec("Tema claro", () -> Temas.definir(app, false)) : Ui.botao("Tema claro", () -> { }));
         botoesTema.add(Ui.escuro() ? Ui.botao("Tema escuro", () -> { }) : Ui.botaoSec("Tema escuro", () -> Temas.definir(app, true)));
-        JLabel dicaTema = new JLabel("<html><div style='width:330px'>O tema vale para todas as janelas e fica salvo para a próxima vez que o programa abrir.</div></html>");
+        JLabel dicaTema = new JLabel("<html><div style='width:220px'>O tema vale para todas as janelas e fica salvo para a próxima vez que o programa abrir.</div></html>");
         dicaTema.setForeground(Ui.TEXTO_SUAVE);
         JPanel conteudoTema = new JPanel(new BorderLayout(0, 8));
         conteudoTema.setOpaque(false);
@@ -47,29 +47,26 @@ class SecaoConfiguracoes extends JPanel {
                 Ui.formulario("Senha atual", atual, "Nova senha", nova, "Repita a nova senha", repita),
                 Ui.botao("Alterar senha", this::alterarSenha));
 
-        JPanel esquerda = new JPanel(new GridLayout(2, 1, 0, 14));
+        JPanel pilha = new JPanel(new BorderLayout(0, 14));
+        pilha.setOpaque(false);
+        pilha.add(Ui.cartao("Aparência", conteudoTema, null), BorderLayout.NORTH);
+        pilha.add(cartaoSenha, BorderLayout.CENTER);
+        JPanel esquerda = new JPanel(new BorderLayout());
         esquerda.setOpaque(false);
-        JPanel envolveTema = new JPanel(new BorderLayout());
-        envolveTema.setOpaque(false);
-        envolveTema.add(Ui.cartao("Aparência", conteudoTema, null), BorderLayout.NORTH);
-        JPanel envolveSenha = new JPanel(new BorderLayout());
-        envolveSenha.setOpaque(false);
-        envolveSenha.add(cartaoSenha, BorderLayout.NORTH);
-        esquerda.add(envolveTema);
-        esquerda.add(envolveSenha);
+        esquerda.add(pilha, BorderLayout.NORTH);
 
         // ---- parâmetros em vigor (somente leitura)
-        DefaultTableModel modelo = Ui.modelo("Parâmetro", "Valor", "Para que serve");
-        modelo.addRow(new Object[] {"Cheque especial (conta corrente)", Dinheiro.formatar(Configuracao.LIMITE_CHEQUE_ESPECIAL_PADRAO), "Quanto a conta pode ficar negativa"});
-        modelo.addRow(new Object[] {"Tarifa de crédito", pct(Configuracao.TARIFA_CREDITO_PERCENTUAL), "Cobrada sobre a parte do cheque especial usada"});
-        modelo.addRow(new Object[] {"Limite diário de saque", Dinheiro.formatar(Configuracao.LIMITE_DIARIO_SAQUE_PADRAO), "Soma dos saques de um dia"});
-        modelo.addRow(new Object[] {"Valor alto", Dinheiro.formatar(Configuracao.LIMITE_VALOR_ALTO), "A partir daqui pede a senha de transação"});
-        modelo.addRow(new Object[] {"Erros de PIN até bloquear", String.valueOf(Configuracao.MAX_TENTATIVAS_LOGIN), "Depois disso a conta é bloqueada"});
-        modelo.addRow(new Object[] {"Janela anti-duplicidade", Configuracao.JANELA_DUPLICIDADE_SEGUNDOS + " s", "Operação idêntica dentro desse tempo é barrada"});
-        modelo.addRow(new Object[] {"Saldo baixo", Dinheiro.formatar(Configuracao.SALDO_BAIXO), "Abaixo disso o cliente é avisado"});
-        modelo.addRow(new Object[] {"Rendimento da poupança", pct(Configuracao.RENDIMENTO_POUPANCA_PERIODO), "A cada ciclo do rendimento automático"});
-        modelo.addRow(new Object[] {"Fraude: rajada", Configuracao.FRAUDE_MAX_OPERACOES + " operações em " + Configuracao.FRAUDE_JANELA_SEGUNDOS + " s", "Sinaliza atividade incomum"});
-        JLabel nota = new JLabel("<html><div style='width:520px'>Estes valores são definidos em <b>Configuracao.java</b> e valem para o sistema todo. "
+        DefaultTableModel modelo = Ui.modelo("Parâmetro e para que serve", "Valor");
+        modelo.addRow(new Object[] {linha("Cheque especial (conta corrente)", "Quanto a conta pode ficar negativa"), Dinheiro.formatar(Configuracao.LIMITE_CHEQUE_ESPECIAL_PADRAO)});
+        modelo.addRow(new Object[] {linha("Tarifa de crédito", "Cobrada sobre a parte do cheque especial usada"), pct(Configuracao.TARIFA_CREDITO_PERCENTUAL)});
+        modelo.addRow(new Object[] {linha("Limite diário de saque", "Soma dos saques de um dia"), Dinheiro.formatar(Configuracao.LIMITE_DIARIO_SAQUE_PADRAO)});
+        modelo.addRow(new Object[] {linha("Valor alto", "A partir daqui pede a senha de transação"), Dinheiro.formatar(Configuracao.LIMITE_VALOR_ALTO)});
+        modelo.addRow(new Object[] {linha("Erros de PIN até bloquear", "Depois disso a conta é bloqueada"), String.valueOf(Configuracao.MAX_TENTATIVAS_LOGIN)});
+        modelo.addRow(new Object[] {linha("Janela anti-duplicidade", "Operação idêntica dentro desse tempo é barrada"), Configuracao.JANELA_DUPLICIDADE_SEGUNDOS + " s"});
+        modelo.addRow(new Object[] {linha("Saldo baixo", "Abaixo disso o cliente é avisado"), Dinheiro.formatar(Configuracao.SALDO_BAIXO)});
+        modelo.addRow(new Object[] {linha("Rendimento da poupança", "A cada ciclo do rendimento automático"), pct(Configuracao.RENDIMENTO_POUPANCA_PERIODO)});
+        modelo.addRow(new Object[] {linha("Fraude: rajada", "Sinaliza atividade incomum"), Configuracao.FRAUDE_MAX_OPERACOES + " operações em " + Configuracao.FRAUDE_JANELA_SEGUNDOS + " s"});
+        JLabel nota = new JLabel("<html><div style='width:330px'>Estes valores são definidos em <b>Configuracao.java</b> e valem para o sistema todo. "
                 + "Os dados ficam em <b>" + Configuracao.PASTA_BASE + "</b>.</div></html>");
         nota.setForeground(Ui.TEXTO_SUAVE);
         JPanel direita = new JPanel(new BorderLayout(0, 8));
@@ -78,7 +75,11 @@ class SecaoConfiguracoes extends JPanel {
         t.setFont(Ui.fonte(Font.BOLD, 16));
         t.setForeground(Ui.TEXTO);
         direita.add(t, BorderLayout.NORTH);
-        direita.add(new JScrollPane(Ui.tabela(modelo)), BorderLayout.CENTER);
+        javax.swing.JTable tabelaParametros = Ui.tabela(modelo);
+        tabelaParametros.setRowHeight(46);
+        tabelaParametros.getColumnModel().getColumn(0).setPreferredWidth(330);
+        tabelaParametros.getColumnModel().getColumn(1).setPreferredWidth(150);
+        direita.add(new JScrollPane(tabelaParametros), BorderLayout.CENTER);
         JPanel rodapeDireita = new JPanel(new BorderLayout(0, 6));
         rodapeDireita.setOpaque(false);
         rodapeDireita.add(nota, BorderLayout.CENTER);
@@ -87,11 +88,15 @@ class SecaoConfiguracoes extends JPanel {
 
         JPanel corpo = new JPanel(new BorderLayout(18, 0));
         corpo.setOpaque(false);
-        esquerda.setPreferredSize(new java.awt.Dimension(400, 10));
+        esquerda.setPreferredSize(new java.awt.Dimension(370, 10));
         corpo.add(esquerda, BorderLayout.WEST);
         corpo.add(direita, BorderLayout.CENTER);
         add(corpo, BorderLayout.CENTER);
         add(mensagem, BorderLayout.SOUTH);
+    }
+
+    private static String linha(String nome, String explicacao) {
+        return "<html><b>" + nome + "</b><br>" + explicacao + "</html>";
     }
 
     private static String pct(BigDecimal fracao) {

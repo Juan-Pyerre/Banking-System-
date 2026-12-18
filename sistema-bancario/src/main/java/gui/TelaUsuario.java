@@ -57,6 +57,11 @@ class TelaUsuario extends JPanel {
     private final JLabel erroEntrar = erro();
 
     TelaUsuario(Aplicacao app, Consumer<Conta> aoEntrar, Runnable aoVoltarAoInicio) {
+        this(app, aoEntrar, aoVoltarAoInicio, null);
+    }
+
+    /** @param avisoInicial se não for nulo, abre direto no acesso mostrando esse aviso (ex.: sessão expirada) */
+    TelaUsuario(Aplicacao app, Consumer<Conta> aoEntrar, Runnable aoVoltarAoInicio, String avisoInicial) {
         super(new BorderLayout());
         this.app = app;
         this.aoEntrar = aoEntrar;
@@ -69,7 +74,17 @@ class TelaUsuario extends JPanel {
         palco.add(centralizar(passoCriada()), CRIADA);
         palco.add(centralizar(passoEntrar()), ENTRAR);
         add(palco, BorderLayout.CENTER);
-        passos.show(palco, INTRO);
+        if (avisoInicial != null) {
+            passos.show(palco, ENTRAR);
+            erroEntrar.setText("<html><div style='width:360px'>" + avisoInicial + "</div></html>");
+            addAncestorListener(new javax.swing.event.AncestorListener() {
+                @Override public void ancestorAdded(javax.swing.event.AncestorEvent e) { numero.requestFocusInWindow(); }
+                @Override public void ancestorRemoved(javax.swing.event.AncestorEvent e) { }
+                @Override public void ancestorMoved(javax.swing.event.AncestorEvent e) { }
+            });
+        } else {
+            passos.show(palco, INTRO);
+        }
     }
 
     private static JLabel erro() {
@@ -82,7 +97,7 @@ class TelaUsuario extends JPanel {
     }
 
     private static void mostrarErro(JLabel rotulo, Throwable causa) {
-        rotulo.setText("<html><div style='width:440px'>" + Ui.mensagem(causa) + "</div></html>");
+        rotulo.setText("<html><div style='width:360px'>" + Ui.mensagem(causa) + "</div></html>");
     }
 
     private static JPanel centralizar(JComponent c) {
@@ -201,7 +216,7 @@ class TelaUsuario extends JPanel {
         JPanel dados = Ui.formulario("Nome completo", nome, "Tipo de conta", tipo, "Saldo inicial (R$)", saldoInicial,
                 "PIN (4 a 8 dígitos)", pin, "Repita o PIN", pin2, "Senha de transação", senha, "Repita a senha", senha2);
         dados.setAlignmentX(LEFT_ALIGNMENT);
-        JLabel dica = new JLabel("<html><div style='width:440px'>O <b>PIN</b> dá acesso à conta. A <b>senha de transação</b> é pedida em operações a partir de "
+        JLabel dica = new JLabel("<html><div style='width:360px'>O <b>PIN</b> dá acesso à conta. A <b>senha de transação</b> é pedida em operações a partir de "
                 + Dinheiro.formatar(Configuracao.LIMITE_VALOR_ALTO) + " e precisa ser <b>diferente</b> do PIN.</div></html>");
         dica.setForeground(Ui.TEXTO_SUAVE);
         dica.setAlignmentX(LEFT_ALIGNMENT);
@@ -248,7 +263,7 @@ class TelaUsuario extends JPanel {
                 contaCriada = (Conta) resultado[0];
                 pinDaContaCriada = p;
                 numeroCriado.setText("Conta nº " + contaCriada.getId());
-                textoCriado.setText("<html><div style='width:460px'>" + resultado[1] + "</div></html>");
+                textoCriado.setText("<html><div style='width:370px'>" + resultado[1] + "</div></html>");
                 limparCriar();
                 passos.show(palco, CRIADA);
             }, causa -> mostrarErro(erroCriar, causa));
@@ -285,7 +300,7 @@ class TelaUsuario extends JPanel {
     private JPanel passoEntrar() {
         JPanel form = Ui.formulario("Número da conta", numero, "PIN", pinLogin);
         form.setAlignmentX(LEFT_ALIGNMENT);
-        JLabel dica = new JLabel("<html><div style='width:440px'>Use o número que apareceu quando a conta foi criada. Com " + Configuracao.MAX_TENTATIVAS_LOGIN
+        JLabel dica = new JLabel("<html><div style='width:360px'>Use o número que apareceu quando a conta foi criada. Com " + Configuracao.MAX_TENTATIVAS_LOGIN
                 + " PINs errados seguidos a conta é bloqueada por segurança.</div></html>");
         dica.setForeground(Ui.TEXTO_SUAVE);
         dica.setAlignmentX(LEFT_ALIGNMENT);

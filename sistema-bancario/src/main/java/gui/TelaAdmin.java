@@ -1,22 +1,16 @@
 package gui;
 
 import app.Aplicacao;
+import gui.ds.Icones;
+import gui.ds.Textos;
+import gui.ds.Tokens;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.Color;
-import java.awt.Cursor;
 import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.FontMetrics;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
-import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -35,7 +29,7 @@ class TelaAdmin extends JPanel {
     private final JPanel area = new JPanel(cards);
     private final Map<String, JComponent> criadas = new LinkedHashMap<>();
     private final Map<String, Atualizavel> atualizaveis = new LinkedHashMap<>();
-    private final Map<String, ItemMenu> itens = new LinkedHashMap<>();
+    private PainelMenuLateral menuLateral;
 
     TelaAdmin(Aplicacao app, String secaoInicial, Consumer<String> aoMudar) {
         super(new BorderLayout());
@@ -49,28 +43,17 @@ class TelaAdmin extends JPanel {
     }
 
     private JPanel criarMenu() {
-        JPanel menu = new JPanel();
-        menu.setBackground(Ui.NOITE);
-        menu.setLayout(new BoxLayout(menu, BoxLayout.Y_AXIS));
-        menu.setBorder(BorderFactory.createEmptyBorder(18, 12, 18, 12));
+        PainelMenuLateral menu = new PainelMenuLateral(this::mostrar);
+        menuLateral = menu;
         menu.setPreferredSize(new Dimension(250, 10));
-        JLabel titulo = new JLabel("ADMINISTRAÇÃO");
-        titulo.setForeground(Ui.CIANO);
-        titulo.setFont(Ui.fonte(Font.BOLD, 12));
-        titulo.setBorder(BorderFactory.createEmptyBorder(0, 10, 12, 0));
-        titulo.setAlignmentX(LEFT_ALIGNMENT);
-        menu.add(titulo);
-        for (String[] s : SECOES) {
-            ItemMenu item = new ItemMenu(s[1]);
-            item.addActionListener(e -> mostrar(s[0]));
-            item.setAlignmentX(LEFT_ALIGNMENT);
-            itens.put(s[0], item);
-            menu.add(item);
-            menu.add(javax.swing.Box.createVerticalStrut(4));
-        }
+        JLabel titulo = Textos.legenda("ADMINISTRAÇÃO");
+        titulo.setBorder(BorderFactory.createEmptyBorder(Tokens.ESP_2, Tokens.ESP_2, Tokens.ESP_3, 0));
+        menu.adicionar(titulo);
+        Icones.Nome[] icones = {Icones.Nome.GRAFICO, Icones.Nome.PERFIL, Icones.Nome.ALERTA, Icones.Nome.RELOGIO,
+                Icones.Nome.DOWNLOAD, Icones.Nome.CARTEIRA, Icones.Nome.CONFIG};
+        for (int i = 0; i < SECOES.length; i++) menu.item(SECOES[i][0], SECOES[i][1], icones[i]);
         return menu;
     }
-
     /** Cria a seção (uma única vez) e a devolve. Também usada pelos testes. */
     JComponent criarSecao(String id) {
         JComponent corpo;
@@ -130,53 +113,9 @@ class TelaAdmin extends JPanel {
             area.add(secao, id);
         }
         cards.show(area, id);
-        itens.forEach((chave, item) -> item.setSelecionado(chave.equals(id)));
+        menuLateral.selecionar(id);
         Atualizavel a = atualizaveis.get(id);
         if (a != null) a.atualizar();
         aoMudar.accept(id);
-    }
-
-    /** Botão do menu lateral. */
-    private static final class ItemMenu extends JButton {
-        private boolean selecionado;
-
-        ItemMenu(String texto) {
-            super(texto);
-            setContentAreaFilled(false);
-            setBorderPainted(false);
-            setFocusPainted(false);
-            setOpaque(false);
-            setFont(Ui.fonte(Font.BOLD, 14));
-            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
-            setPreferredSize(new Dimension(226, 42));
-        }
-
-        void setSelecionado(boolean s) {
-            selecionado = s;
-            repaint();
-        }
-
-        @Override
-        protected void paintComponent(Graphics g0) {
-            Graphics2D g = (Graphics2D) g0.create();
-            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-            int w = getWidth(), h = getHeight();
-            if (selecionado) {
-                g.setColor(Ui.ROXO_PROFUNDO);
-                g.fillRoundRect(0, 0, w - 1, h - 1, 12, 12);
-                g.setColor(Ui.CIANO);
-                g.fillRoundRect(0, 9, 4, h - 18, 4, 4);
-            } else if (getModel().isRollover()) {
-                g.setColor(new Color(255, 255, 255, 22));
-                g.fillRoundRect(0, 0, w - 1, h - 1, 12, 12);
-            }
-            g.setFont(getFont());
-            g.setColor(selecionado ? Color.WHITE : new Color(0xCFC9E8));
-            FontMetrics fm = g.getFontMetrics();
-            g.drawString(getText(), 18, (h + fm.getAscent() - fm.getDescent()) / 2);
-            g.dispose();
-        }
     }
 }

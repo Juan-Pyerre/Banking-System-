@@ -64,6 +64,7 @@ class SecaoAlertas extends JPanel implements Atualizavel {
             }
         });
 
+        PainelTabelas.dicaNasCelulas(tabela);
         JPanel barra = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         barra.setOpaque(false);
         JLabel f = new JLabel("Mostrar");

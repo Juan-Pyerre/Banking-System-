@@ -1,4 +1,4 @@
-# Contrato entre as partes — versão 0.1.1
+# Contrato entre as partes — versão 0.1.2
 
 Só o gerente (Opus) edita esta pasta. Se algo aqui não fecha, **não improvise uma API diferente**: mande mensagem
 ao gerente dizendo o que falta e uma proposta; enquanto isso, trabalhe em outra parte.
@@ -27,3 +27,7 @@ Decisões de negócio: [`../DECISOES.md`](../DECISOES.md) (Q1…Q12).
 - 0.1.1 (11/12/2026) — ajustes aceitos do Back: `GastoCategoria`, `SaldoDoDia` e `ResumoMes` são records de nível
   superior em `servico` (não aninhados); `Aplicacao` expõe também `chavesPix` e `cartoesRepo`; a compra guarda
   "Cartão #id" na descrição e o repositório preenche `transacao.cartao_id` a partir dela. Back do lote 1 commitado.
+- 0.1.2 (18/12/2026) — aceitos: acréscimos em `gui.ds` (`Tema.definirSilencioso/registrarGravador/ouvirAntes/instalarVisual`,
+  `Tokens.misturar/comAlfa/escuroOuClaro`, `Botao.sucesso`, `Cartao.comGradiente`, `BarraFinaUI`); `JanelaCelular`
+  estende `JFrame` sem decoração; o app usa componentes locais de toque em `gui.mobile`; Front criou
+  `DialogoSessao`, `PainelMenuLateral`, `PainelPagina`, `PainelFluxo`, `PainelTabelas`. Lote 1 completo.

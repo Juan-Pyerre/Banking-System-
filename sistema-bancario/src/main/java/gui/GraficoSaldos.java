@@ -7,7 +7,6 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.math.BigDecimal;
-import javax.swing.BorderFactory;
 import javax.swing.JPanel;
 import simulacao.RelatorioDesempenho;
 import simulacao.RelatorioDesempenho.LinhaConta;
@@ -20,8 +19,7 @@ class GraficoSaldos extends JPanel {
 
     GraficoSaldos(String tituloPadrao) {
         this.tituloPadrao = tituloPadrao;
-        setBackground(Ui.CARTAO);
-        setBorder(BorderFactory.createLineBorder(Ui.BORDA));
+        setOpaque(false);
     }
 
     void mostrar(RelatorioDesempenho r) {
@@ -36,15 +34,19 @@ class GraficoSaldos extends JPanel {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         int w = getWidth(), h = getHeight();
+        g.setColor(Ui.CARTAO);
+        g.fillRoundRect(0, 0, w - 1, h - 1, 32, 32);
+        g.setColor(Ui.BORDA);
+        g.drawRoundRect(0, 0, w - 1, h - 1, 32, 32);
 
         g.setFont(Ui.fonte(Font.BOLD, 14));
         g.setColor(Ui.DESTAQUE);
-        g.drawString(relatorio == null ? tituloPadrao : relatorio.titulo(), 12, 22);
+        g.drawString(relatorio == null ? tituloPadrao : relatorio.titulo(), 16, 26);
 
         if (relatorio == null) {
             g.setFont(Ui.fonte(Font.PLAIN, 13));
             g.setColor(Ui.TEXTO_SUAVE);
-            g.drawString("Rode a simulação para ver o resultado aqui.", 12, h / 2);
+            g.drawString("Rode a simulação para ver o resultado aqui.", 16, h / 2);
             g.dispose();
             return;
         }
@@ -64,9 +66,9 @@ class GraficoSaldos extends JPanel {
             int alturaEsperada = escala(l.esperado(), maior, base - topo);
             int alturaObtida = escala(l.obtido(), maior, base - topo);
             g.setColor(Ui.CIANO);
-            g.fillRect(x0, base - alturaEsperada, largBarra, alturaEsperada);
+            g.fillRoundRect(x0, base - alturaEsperada, largBarra, alturaEsperada + 4, 8, 8);
             g.setColor(l.confere() ? Ui.VERDE : Ui.VERMELHO);
-            g.fillRect(x0 + largBarra + 4, base - alturaObtida, largBarra, alturaObtida);
+            g.fillRoundRect(x0 + largBarra + 4, base - alturaObtida, largBarra, alturaObtida + 4, 8, 8);
 
             g.setColor(Ui.TEXTO_SUAVE);
             String rotulo = "Conta " + l.contaId();
@@ -80,11 +82,11 @@ class GraficoSaldos extends JPanel {
         g.setFont(Ui.fonte(Font.BOLD, 13));
         boolean ok = relatorio.consistente();
         g.setColor(ok ? Ui.VERDE : Ui.VERMELHO);
-        g.drawString(ok ? "Saldos corretos: nenhuma operação perdida" : "Saldos corrompidos pela race condition", 12, 42);
+        g.drawString(ok ? "Saldos corretos: nenhuma operação perdida" : "Saldos corrompidos pela race condition", 16, 46);
         g.setFont(Ui.fonte(Font.PLAIN, 11));
         g.setColor(Ui.TEXTO_SUAVE);
         g.drawString(String.format("%d ops em %d ms (%.0f ops/s)  ·  esperado (ciano)  ×  obtido (%s)", relatorio.totalOperacoes(),
-                relatorio.tempoMs(), relatorio.operacoesPorSegundo(), ok ? "verde" : "vermelho"), 12, 58);
+                relatorio.tempoMs(), relatorio.operacoesPorSegundo(), ok ? "verde" : "vermelho"), 16, 62);
         g.dispose();
     }
 

@@ -1,6 +1,9 @@
 package gui;
 
 import domain.BancoException;
+import gui.ds.Botao;
+import gui.ds.Tema;
+import gui.ds.Tokens;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -46,7 +49,6 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.UIManager;
-import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
 import javax.swing.plaf.FontUIResource;
@@ -58,44 +60,43 @@ import util.Dinheiro;
 /** Tema JY Bank e pequenas ferramentas para montar as telas: botões, cartões, tabelas, diálogos e tarefas em segundo plano. */
 final class Ui {
     // ---- paleta da marca (igual nos dois temas)
-    static final Color NOITE = new Color(0x2C0735);
-    static final Color ROXO_PROFUNDO = new Color(0x4E148C);
-    static final Color ROXO = new Color(0x613DC1);
-    static final Color LILAS = new Color(0x858AE3);
-    static final Color CIANO = new Color(0x97DFFC);
+    static final Color NOITE = Tokens.NOITE;
+    static final Color ROXO_PROFUNDO = Tokens.ROXO_PROFUNDO;
+    static final Color ROXO = Tokens.ROXO;
+    static final Color LILAS = Tokens.LILAS;
+    static final Color CIANO = Tokens.CIANO;
 
-    // ---- cores que mudam com o tema (claro/escuro); são trocadas por definirTema()
+    // ---- cores que mudam com o tema (claro/escuro); espelham gui.ds.Tokens e são atualizadas a cada troca
     static Color FUNDO, CARTAO, CAMPO, TEXTO, TEXTO_SUAVE, BORDA, LINHA_ALT, SELECAO, SELECAO_ABA, TRILHO;
     static Color DESTAQUE, ACENTO, VERDE, VERMELHO, LARANJA;
     static Color SEC_FUNDO, SEC_HOVER, SEC_PRESSIONADO, SEC_TEXTO, SEC_BORDA, POLEGAR, POLEGAR_HOVER, SOMBRA;
-    private static boolean escuro;
 
-    static { definirTema(false); }
+    static {
+        sincronizar();
+        Tema.ouvirAntes(Ui::sincronizar);
+    }
 
-    static boolean escuro() { return escuro; }
+    static boolean escuro() { return Tema.escuro(); }
 
-    /** Troca a paleta. Depois, chame instalarTema() e reconstrua as telas para valer em tudo. */
+    /** Troca a paleta (sem avisar ouvintes). Depois, chame instalarTema() e reconstrua as telas para valer em tudo. */
     static void definirTema(boolean modoEscuro) {
-        escuro = modoEscuro;
-        if (modoEscuro) {
-            FUNDO = new Color(0x140B20);        CARTAO = new Color(0x1F1230);   CAMPO = new Color(0x170D26);
-            TEXTO = new Color(0xEEEAF8);        TEXTO_SUAVE = new Color(0xA9A1C6); BORDA = new Color(0x3A2A55);
-            LINHA_ALT = new Color(0x241639);    SELECAO = new Color(0x3B2D66);  SELECAO_ABA = new Color(0x2B1B47);
-            TRILHO = new Color(0x2E2048);       DESTAQUE = CIANO;               ACENTO = CIANO;
-            VERDE = new Color(0x3DDC97);        VERMELHO = new Color(0xFF6B86); LARANJA = new Color(0xFFB347);
-            SEC_FUNDO = new Color(0x1F1230);    SEC_HOVER = new Color(0x2B1B47); SEC_PRESSIONADO = new Color(0x38245C);
-            SEC_TEXTO = CIANO;                  SEC_BORDA = LILAS;
-            POLEGAR = new Color(0x4A3A70);      POLEGAR_HOVER = new Color(0x6A56A0); SOMBRA = new Color(0, 0, 0, 40);
-        } else {
-            FUNDO = new Color(0xF5F3FB);        CARTAO = Color.WHITE;           CAMPO = Color.WHITE;
-            TEXTO = new Color(0x1E1B2E);        TEXTO_SUAVE = new Color(0x6B6785); BORDA = new Color(0xDDD8F0);
-            LINHA_ALT = new Color(0xFAF8FE);    SELECAO = new Color(0xE4DFF8);  SELECAO_ABA = new Color(0xECE8FB);
-            TRILHO = new Color(0xE9E5F6);       DESTAQUE = ROXO_PROFUNDO;       ACENTO = ROXO;
-            VERDE = new Color(0x0F8A5F);        VERMELHO = new Color(0xD0314F); LARANJA = new Color(0xC97A00);
-            SEC_FUNDO = Color.WHITE;            SEC_HOVER = new Color(0xF1EEFC); SEC_PRESSIONADO = new Color(0xE3DEF8);
-            SEC_TEXTO = ROXO_PROFUNDO;          SEC_BORDA = ROXO;
-            POLEGAR = new Color(0xC9C2E8);      POLEGAR_HOVER = new Color(0xA79EDB); SOMBRA = new Color(60, 30, 120, 14);
-        }
+        Tema.definirSilencioso(modoEscuro);
+        sincronizar();
+    }
+
+    /** Copia as cores atuais dos tokens para os campos estáticos usados pelas telas antigas. */
+    static void sincronizar() {
+        boolean e = Tema.escuro();
+        FUNDO = Tokens.fundo();           CARTAO = Tokens.superficie();   CAMPO = Tokens.campo();
+        TEXTO = Tokens.texto();           TEXTO_SUAVE = Tokens.textoSuave(); BORDA = Tokens.borda();
+        LINHA_ALT = Tokens.misturar(Tokens.primaria(), Tokens.superficie(), 0.04);
+        SELECAO = Tokens.selecao();       SELECAO_ABA = Tokens.misturar(Tokens.primaria(), Tokens.fundo(), 0.14);
+        TRILHO = Tokens.trilho();         DESTAQUE = e ? CIANO : Tokens.acento(); ACENTO = Tokens.acento();
+        VERDE = Tokens.sucesso();         VERMELHO = Tokens.erro();       LARANJA = Tokens.aviso();
+        SEC_FUNDO = Tokens.superficie();  SEC_HOVER = Tokens.misturar(Tokens.primaria(), Tokens.superficie(), 0.08);
+        SEC_PRESSIONADO = Tokens.selecao(); SEC_TEXTO = Tokens.acento();  SEC_BORDA = e ? LILAS : ROXO;
+        POLEGAR = Tokens.comAlfa(Tokens.textoSuave(), 90); POLEGAR_HOVER = Tokens.comAlfa(Tokens.textoSuave(), 150);
+        SOMBRA = Tokens.sombra();
     }
 
     static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -107,39 +108,29 @@ final class Ui {
 
     // ================================================================== tema
 
-    static void instalarTema() {
-        Marca.carregarFontes();
-        UIManager.put("control", FUNDO);
-        UIManager.put("nimbusBase", escuro ? new Color(0x3A1F6B) : ROXO_PROFUNDO);
-        UIManager.put("nimbusBlueGrey", escuro ? new Color(0x3A2A55) : new Color(0x9D98BF));
-        UIManager.put("nimbusSelectionBackground", ROXO);
-        UIManager.put("nimbusFocus", LILAS);
-        UIManager.put("nimbusLightBackground", CAMPO);
-        UIManager.put("nimbusOrange", ROXO);
-        UIManager.put("nimbusDisabledText", escuro ? new Color(0x7A7094) : new Color(0x9A95B3));
-        UIManager.put("text", TEXTO);
-        UIManager.put("nimbusSelectedText", Color.WHITE);
-        UIManager.put("info", escuro ? new Color(0x2B1B47) : new Color(0xF3F0FB));
-        try {
-            UIManager.setLookAndFeel(new javax.swing.plaf.nimbus.NimbusLookAndFeel());
-        } catch (Exception ignorada) {
-            // segue com o visual padrão do Java
-        }
-        FontUIResource base = new FontUIResource(Marca.fonte(Font.PLAIN, 14));
-        UIManager.put("defaultFont", base);
-        UIManager.put("OptionPane.messageFont", base);
-        UIManager.put("OptionPane.buttonFont", base);
-        UIManager.put("ToolTip.font", base);
-    }
+    static void instalarTema() { Tema.instalarVisual(); }
 
     /** Aplica o estilo nos campos, abas e áreas de rolagem de uma tela inteira (chame depois de montar a tela). */
     static void estilizar(Component c) {
+        if (c instanceof gui.ds.CampoTexto) return; // os componentes de gui.ds já se desenham sozinhos
+        if (c instanceof JScrollPane rolagem && Boolean.TRUE.equals(rolagem.getClientProperty("jy.rolagem"))) {
+            estilizar(rolagem.getViewport());
+            return;
+        }
         if (c instanceof JTabbedPane abas) {
             AbaUI.instalar(abas);
             abas.setFont(fonte(Font.BOLD, 13));
         } else if (c instanceof JScrollPane rolagem) {
-            rolagem.setBorder(new LineBorder(BORDA));
-            rolagem.getViewport().setBackground(CAMPO);
+            // tabelas, listas e áreas de texto ganham contorno; a rolagem de uma página inteira fica sem moldura
+            Component visao = rolagem.getViewport().getView();
+            if (visao instanceof JTable || visao instanceof JTextArea || visao instanceof JList<?>) {
+                rolagem.setBorder(new LineBorder(BORDA));
+                rolagem.getViewport().setBackground(CAMPO);
+            } else {
+                rolagem.setBorder(new EmptyBorder(0, 0, 0, 0));
+                rolagem.setViewportBorder(null); // o Nimbus põe uma moldura própria em volta da área visível
+                rolagem.getViewport().setBackground(FUNDO);
+            }
             rolagem.getVerticalScrollBar().setUI(new BarraRolagemUI());
             rolagem.getHorizontalScrollBar().setUI(new BarraRolagemUI());
             rolagem.getVerticalScrollBar().setPreferredSize(new Dimension(12, 12));
@@ -165,6 +156,13 @@ final class Ui {
             campo.setCaretColor(ACENTO);
             campo.setSelectionColor(ROXO);
             campo.setSelectedTextColor(Color.WHITE);
+            if (campo.getClientProperty("jy.foco") == null) {
+                campo.putClientProperty("jy.foco", Boolean.TRUE);
+                campo.addFocusListener(new java.awt.event.FocusAdapter() {
+                    @Override public void focusGained(java.awt.event.FocusEvent e) { campo.repaint(); }
+                    @Override public void focusLost(java.awt.event.FocusEvent e) { campo.repaint(); }
+                });
+            }
         } else if (c instanceof JTextArea area) {
             area.setBorder(new EmptyBorder(8, 10, 8, 10));
             area.setBackground(CAMPO);
@@ -175,8 +173,42 @@ final class Ui {
         }
     }
 
-    static CompoundBorder bordaCampo() {
-        return new CompoundBorder(new LineBorder(BORDA, 1, true), new EmptyBorder(6, 9, 6, 9));
+    static javax.swing.border.Border bordaCampo() { return new BordaCampo(); }
+
+    /** Borda arredondada de campo de texto; fica roxa e mais grossa quando o campo tem o foco. */
+    private static final class BordaCampo extends javax.swing.border.AbstractBorder {
+        @Override public Insets getBorderInsets(Component c) { return new Insets(7, 11, 7, 11); }
+
+        @Override public Insets getBorderInsets(Component c, Insets i) {
+            i.set(7, 11, 7, 11);
+            return i;
+        }
+
+        @Override
+        public void paintBorder(Component c, Graphics g0, int x, int y, int w, int h) {
+            Graphics2D g = (Graphics2D) g0.create();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            int raio = Tokens.RAIO_P * 2;
+            // cobre os cantos retos do campo com a cor do que está atrás dele
+            java.awt.geom.Area cantos = new java.awt.geom.Area(new java.awt.Rectangle(x, y, w, h));
+            cantos.subtract(new java.awt.geom.Area(new java.awt.geom.RoundRectangle2D.Double(x, y, w, h, raio, raio)));
+            g.setColor(corAtras(c));
+            g.fill(cantos);
+            boolean foco = c.isFocusOwner();
+            g.setColor(foco ? Tokens.primaria() : Tokens.borda());
+            g.setStroke(new java.awt.BasicStroke(foco ? 2f : 1f));
+            double e = foco ? 1 : 0.5;
+            g.draw(new java.awt.geom.RoundRectangle2D.Double(x + e, y + e, w - 2 * e, h - 2 * e, raio, raio));
+            g.dispose();
+        }
+
+        private static Color corAtras(Component c) {
+            for (Container p = c.getParent(); p != null; p = p.getParent()) {
+                if (p instanceof gui.ds.Cartao) return Tokens.superficie();
+                if (p.isOpaque()) return p.getBackground();
+            }
+            return Tokens.fundo();
+        }
     }
 
     // ================================================================== componentes
@@ -222,8 +254,8 @@ final class Ui {
                 texto = Color.WHITE;
                 borda = new Color(255, 255, 255, 110);
             } else if (!isEnabled()) {
-                fundo = principal ? (escuro ? new Color(0x3A2F52) : new Color(0xD3CFE3)) : CARTAO;
-                texto = escuro ? new Color(0x7A7094) : new Color(0x9A95B3);
+                fundo = principal ? (Tema.escuro() ? new Color(0x3A2F52) : new Color(0xD3CFE3)) : CARTAO;
+                texto = Tema.escuro() ? new Color(0x7A7094) : new Color(0x9A95B3);
                 borda = principal ? null : BORDA;
             } else if (principal) {
                 fundo = m.isPressed() ? ROXO_PROFUNDO : m.isRollover() ? new Color(0x7550D6) : ROXO;
@@ -241,7 +273,7 @@ final class Ui {
                 g.drawRoundRect(0, 0, w - 1, h - 1, 12, 12);
             }
             if (isFocusOwner() && isEnabled()) {
-                g.setColor(escuro ? LILAS : CIANO);
+                g.setColor(Tema.escuro() ? LILAS : CIANO);
                 g.setStroke(new java.awt.BasicStroke(2f));
                 g.drawRoundRect(2, 2, w - 5, h - 5, 10, 10);
             }
@@ -249,52 +281,6 @@ final class Ui {
             g.setColor(texto);
             FontMetrics fm = g.getFontMetrics();
             g.drawString(getText(), (w - fm.stringWidth(getText())) / 2, (h + fm.getAscent() - fm.getDescent()) / 2);
-            g.dispose();
-        }
-    }
-
-    /** Cartão branco arredondado, com sombra suave e título. */
-    static final class Cartao extends JPanel {
-        Cartao(String titulo, JComponent conteudo, JButton botao) {
-            super(new BorderLayout(0, 10));
-            setOpaque(false);
-            setBorder(new EmptyBorder(14, 16, 18, 18));
-            JLabel rotulo = new JLabel(titulo);
-            rotulo.setFont(fonte(Font.BOLD, 15));
-            rotulo.setForeground(DESTAQUE);
-            add(rotulo, BorderLayout.NORTH);
-
-            JPanel centro = new JPanel(new BorderLayout(0, 8));
-            centro.setOpaque(false);
-            centro.add(conteudo, BorderLayout.NORTH);
-            if (botao != null) {
-                JPanel rodape = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
-                rodape.setOpaque(false);
-                rodape.add(botao);
-                centro.add(rodape, BorderLayout.CENTER);
-            }
-            add(centro, BorderLayout.CENTER);
-        }
-
-        /** O cartão nunca é esticado na vertical além da altura de que precisa. */
-        @Override
-        public Dimension getMaximumSize() {
-            return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
-        }
-
-        @Override
-        protected void paintComponent(Graphics g0) {
-            Graphics2D g = (Graphics2D) g0.create();
-            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            int w = getWidth(), h = getHeight();
-            g.setColor(SOMBRA);
-            g.fillRoundRect(2, 4, w - 5, h - 6, 20, 20);
-            g.setColor(new Color(SOMBRA.getRed(), SOMBRA.getGreen(), SOMBRA.getBlue(), Math.max(4, SOMBRA.getAlpha() * 2 / 3)));
-            g.fillRoundRect(1, 2, w - 3, h - 4, 20, 20);
-            g.setColor(CARTAO);
-            g.fillRoundRect(0, 0, w - 4, h - 6, 18, 18);
-            g.setColor(BORDA);
-            g.drawRoundRect(0, 0, w - 5, h - 7, 18, 18);
             g.dispose();
         }
     }
@@ -318,7 +304,7 @@ final class Ui {
     static JButton botaoSec(String texto, Runnable acao) { return criarBotao(texto, acao, false); }
 
     private static JButton criarBotao(String texto, Runnable acao, boolean principal) {
-        JButton b = new BotaoJy(texto, principal);
+        Botao b = new Botao(texto).estilo(principal ? Botao.Estilo.PRIMARIO : Botao.Estilo.SECUNDARIO);
         b.addActionListener(e -> {
             try {
                 acao.run();
@@ -376,7 +362,16 @@ final class Ui {
     }
 
     static JPanel cartao(String titulo, JComponent conteudo, JButton botao) {
-        return new Cartao(titulo, conteudo, botao);
+        JPanel centro = new JPanel(new BorderLayout(0, 8));
+        centro.setOpaque(false);
+        centro.add(conteudo, BorderLayout.NORTH);
+        if (botao != null) {
+            JPanel rodape = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+            rodape.setOpaque(false);
+            rodape.add(botao);
+            centro.add(rodape, BorderLayout.CENTER);
+        }
+        return new gui.ds.Cartao(titulo).comPadding(Tokens.ESP_4).comConteudo(centro);
     }
 
     /** Fixa só a LARGURA de um componente; a altura continua sendo a que o conteúdo precisa (calculada na hora de desenhar). */
@@ -437,6 +432,7 @@ final class Ui {
     static JTable tabela(DefaultTableModel modelo) {
         JTable t = new JTable(modelo);
         t.setRowHeight(36);
+        t.setFont(fonte(Font.PLAIN, 13));
         t.setShowGrid(false);
         t.setIntercellSpacing(new Dimension(0, 0));
         t.setFillsViewportHeight(true);
@@ -450,11 +446,19 @@ final class Ui {
         cabecalho.setReorderingAllowed(false);
         cabecalho.setPreferredSize(new Dimension(0, 38));
         cabecalho.setDefaultRenderer((tabela, valor, sel, foco, linha, coluna) -> {
-            JLabel l = new JLabel(String.valueOf(valor));
-            l.setOpaque(true);
-            l.setBackground(ROXO_PROFUNDO);
-            l.setForeground(Color.WHITE);
-            l.setFont(fonte(Font.BOLD, 13));
+            JLabel l = new JLabel(String.valueOf(valor)) {
+                @Override protected void paintComponent(Graphics g) {
+                    g.setColor(getBackground());
+                    g.fillRect(0, 0, getWidth(), getHeight());
+                    g.setColor(BORDA);
+                    g.fillRect(0, getHeight() - 1, getWidth(), 1);
+                    super.paintComponent(g);
+                }
+            };
+            l.setOpaque(false);
+            l.setBackground(Tokens.campo());
+            l.setForeground(TEXTO_SUAVE);
+            l.setFont(fonte(Font.BOLD, 12));
             l.setBorder(new EmptyBorder(0, 12, 0, 12));
             return l;
         });

@@ -15,33 +15,11 @@ final class Marca {
     static final String NOME = "JY Bank";
     static final String SUBTITULO = "Sistema Bancário";
 
-    private static boolean fontesCarregadas;
-    private static String familia = Font.SANS_SERIF;
-
     private Marca() { }
 
-    /** Registra a Roboto (embutida no .jar). Se algo falhar, o sistema segue com a fonte padrão do Java. */
-    static synchronized void carregarFontes() {
-        if (fontesCarregadas) return;
-        fontesCarregadas = true;
-        try {
-            GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
-            for (String arquivo : new String[] {"/fontes/Roboto-Regular.ttf", "/fontes/Roboto-Bold.ttf"}) {
-                try (InputStream in = Marca.class.getResourceAsStream(arquivo)) {
-                    if (in == null) return;
-                    Font f = Font.createFont(Font.TRUETYPE_FONT, in);
-                    ge.registerFont(f);
-                    familia = f.getFamily();
-                }
-            }
-        } catch (Exception e) {
-            familia = Font.SANS_SERIF;
-        }
-    }
+    static void carregarFontes() { gui.ds.Tokens.carregarFontes(); }
 
-    static Font fonte(int estilo, float tamanho) {
-        return new Font(familia, estilo, 14).deriveFont(estilo, tamanho);
-    }
+    static Font fonte(int estilo, float tamanho) { return gui.ds.Tokens.fonte(estilo, tamanho); }
 
     static Image icone(int tamanho) {
         try (InputStream in = Marca.class.getResourceAsStream("/imagens/icone-" + tamanho + ".png")) {

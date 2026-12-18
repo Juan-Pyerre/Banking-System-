@@ -20,6 +20,8 @@ class TelaInicio extends JPanel {
         centro.setOpaque(false);
         centro.setLayout(new BoxLayout(centro, BoxLayout.Y_AXIS));
 
+        JLabel logo = new JLabel(logoGrande(150));
+        logo.setAlignmentX(CENTER_ALIGNMENT);
         JLabel titulo = new JLabel("Bem-vindo ao " + Marca.NOME);
         titulo.setFont(Ui.fonte(Font.BOLD, 32));
         titulo.setForeground(Ui.TEXTO);
@@ -41,11 +43,20 @@ class TelaInicio extends JPanel {
         cartoes.setMinimumSize(cartoes.getPreferredSize());
         cartoes.setMaximumSize(cartoes.getPreferredSize());
 
+        centro.add(logo);
+        centro.add(javax.swing.Box.createVerticalStrut(10));
         centro.add(titulo);
         centro.add(javax.swing.Box.createVerticalStrut(6));
         centro.add(sub);
         centro.add(javax.swing.Box.createVerticalStrut(30));
         centro.add(cartoes);
         add(centro);
+    }
+
+    /** Logo na maior resolução disponível (256 px), reduzido com suavização para o tamanho pedido. */
+    private static javax.swing.Icon logoGrande(int tamanho) {
+        java.awt.Image base = Marca.icone(256);
+        if (base == null) base = Marca.icone(128);
+        return base == null ? null : new javax.swing.ImageIcon(base.getScaledInstance(tamanho, tamanho, java.awt.Image.SCALE_SMOOTH));
     }
 }

@@ -10,7 +10,7 @@ e, no fim, atualiza esta página (status, commit, data e o que ficou pendente).
 
 ---
 
-## Lote 1 — Visual novo, "Ver como app", Pix, cartões virtuais, dashboard  🔄
+## Lote 1 — Visual novo, "Ver como app", Pix, cartões virtuais, dashboard  ✅
 Contrato 0.1.0. Decisões Q1–Q12.
 - Design system `gui.ds` (tokens, tema claro/escuro com contraste AA, ícones vetoriais, componentes, gráficos).
 - Telas do desktop com visual novo + pendência 6 (acabamento visual).
@@ -20,8 +20,9 @@ Contrato 0.1.0. Decisões Q1–Q12.
 - Dashboard de gastos por categoria, evolução do saldo, entradas x saídas.
 - Sessão expira por inatividade (5 min, aviso aos 30 s).
 - Comprovante de qualquer transação, exportável em TXT e PDF.
-- Andamento: ✅ **Back** (Pix, cartões, dashboard, comprovante TXT/PDF, sessão; 89 testes verdes) commitado.
-  🔄 Design, Front e App em andamento.
+- Resultado: Back em `d86a419`; telas (gui.ds, desktop, app celular) no commit seguinte. 110 testes verdes.
+- Não verificado em janela aberta: arrastar/teclado do celular, hover/animações, expiração real de 5 min.
+- Conhecido: `TelasTest` falhou de forma intermitente (ClassCastException no Nimbus) em 12/12; 18/12 passou.
 
 ## Lote 2 — Pix completo  ⏳
 - Pix agendado (data futura e recorrente mensal), com lista e cancelamento.
@@ -78,4 +79,4 @@ Contrato 0.1.0. Decisões Q1–Q12.
 ## Histórico de ciclos
 | Ciclo | Data | Lote | Commit | Resultado |
 |---|---|---|---|---|
-| 1 | 11/12/2026 | Lote 1 | _pendente_ | em andamento |
+| 1 | 11–18/12/2026 | Lote 1 | d86a419 + telas | ✅ 110 testes |

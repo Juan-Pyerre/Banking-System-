@@ -66,16 +66,13 @@ class CartaoPerfil extends JPanel {
 
     @Override
     protected void paintComponent(Graphics g0) {
+        super.paintComponent(g0);
+        if (!sobre) return;
         Graphics2D g = (Graphics2D) g0.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        int w = getWidth(), h = getHeight();
-        g.setColor(Ui.SOMBRA);
-        g.fillRoundRect(3, 6, w - 7, h - 9, 26, 26);
-        g.setColor(Ui.CARTAO);
-        g.fillRoundRect(0, 0, w - 5, h - 8, 24, 24);
-        g.setColor(sobre ? Ui.ACENTO : Ui.BORDA);
-        g.setStroke(new java.awt.BasicStroke(sobre ? 2.2f : 1f));
-        g.drawRoundRect(0, 0, w - 6, h - 9, 24, 24);
+        g.setColor(Ui.ACENTO);
+        g.setStroke(new java.awt.BasicStroke(2f));
+        g.draw(new java.awt.geom.RoundRectangle2D.Double(7, 7, getWidth() - 14, getHeight() - 16, 30, 30));
         g.dispose();
     }
 }

@@ -20,6 +20,11 @@ class TelaAdminLogin extends JPanel {
     private final JLabel erro = new JLabel(" ");
 
     TelaAdminLogin(Aplicacao app, Runnable aoEntrar, Runnable aoVoltar) {
+        this(app, aoEntrar, aoVoltar, null);
+    }
+
+    /** @param avisoInicial mensagem mostrada logo ao abrir (ex.: sessão encerrada por inatividade); pode ser nulo */
+    TelaAdminLogin(Aplicacao app, Runnable aoEntrar, Runnable aoVoltar, String avisoInicial) {
         super(new GridBagLayout());
         setOpaque(false);
         boolean primeiroAcesso = !app.admin.temSenha();
@@ -33,7 +38,7 @@ class TelaAdminLogin extends JPanel {
         icone.add(new IconeMarca(IconeMarca.Tipo.ESCUDO, 56));
         icone.setAlignmentX(LEFT_ALIGNMENT);
 
-        JLabel descricao = new JLabel("<html><div style='width:400px'>" + (primeiroAcesso
+        JLabel descricao = new JLabel("<html><div style='width:340px'>" + (primeiroAcesso
                 ? "Este é o <b>primeiro acesso</b> do administrador. Defina uma senha com pelo menos " + AdminService.TAMANHO_MINIMO
                         + " caracteres. Ela protege o gerenciamento de contas e <b>não pode ser recuperada</b> automaticamente: guarde-a em um lugar seguro."
                 : "Digite a senha do administrador para gerenciar clientes, contas, alertas e simulações. Depois de "
@@ -73,7 +78,7 @@ class TelaAdminLogin extends JPanel {
                 confirmacao.setText("");
                 aoEntrar.run();
             }, causa -> {
-                erro.setText("<html><div style='width:400px'>" + Ui.mensagem(causa) + "</div></html>");
+                erro.setText("<html><div style='width:340px'>" + Ui.mensagem(causa) + "</div></html>");
                 senha.setText("");
                 confirmacao.setText("");
                 senha.requestFocusInWindow();
@@ -95,10 +100,11 @@ class TelaAdminLogin extends JPanel {
         conteudo.add(form);
         conteudo.add(mostrar);
         conteudo.add(erro);
+        if (avisoInicial != null) erro.setText("<html><div style='width:340px'>" + avisoInicial + "</div></html>");
         conteudo.add(botoes);
 
         JPanel cartao = Ui.cartao(primeiroAcesso ? "Primeiro acesso do administrador" : "Acesso do administrador", conteudo, null);
-        add(Ui.comLargura(cartao, 500));
+        add(Ui.comLargura(cartao, 540));
         javax.swing.SwingUtilities.invokeLater(senha::requestFocusInWindow);
     }
 }

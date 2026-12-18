@@ -1,6 +1,10 @@
 package gui;
 
 import app.Aplicacao;
+import gui.ds.Cartao;
+import gui.ds.Icones;
+import gui.ds.Textos;
+import gui.ds.Tokens;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -33,16 +37,18 @@ class SecaoVisaoGeral extends JPanel implements Atualizavel {
 
         JPanel kpis = new JPanel(new GridLayout(1, 4, 14, 0));
         kpis.setOpaque(false);
-        kpis.add(kpi("Clientes", clientes));
-        kpis.add(kpi("Contas abertas", contas));
-        kpis.add(kpi("Contas bloqueadas", bloqueadas));
-        kpis.add(kpi("Saldo total no banco", saldoTotal));
+        kpis.add(kpi("Clientes", clientes, Icones.Nome.PERFIL));
+        kpis.add(kpi("Contas abertas", contas, Icones.Nome.CARTEIRA));
+        kpis.add(kpi("Contas bloqueadas", bloqueadas, Icones.Nome.CADEADO));
+        kpis.add(kpi("Saldo total no banco", saldoTotal, Icones.Nome.GRAFICO));
 
         JTable tabela = Ui.tabela(modeloAlertas);
         tabela.getColumnModel().getColumn(0).setMaxWidth(90);
         tabela.getColumnModel().getColumn(1).setPreferredWidth(210);
         tabela.getColumnModel().getColumn(2).setMaxWidth(80);
         tabela.getColumnModel().getColumn(3).setPreferredWidth(600);
+
+        PainelTabelas.dicaNasCelulas(tabela);
 
         JLabel titulo = new JLabel("Últimos alertas");
         titulo.setFont(Ui.fonte(Font.BOLD, 16));
@@ -71,28 +77,28 @@ class SecaoVisaoGeral extends JPanel implements Atualizavel {
 
     private static JLabel valor() {
         JLabel l = new JLabel("-");
-        l.setFont(Ui.fonte(Font.BOLD, 28));
-        l.setForeground(Ui.DESTAQUE);
+        l.setFont(Tokens.fonte(Tokens.Tipo.NUMERO));
+        l.setForeground(Tokens.texto());
         return l;
     }
 
-    private static JPanel kpi(String rotulo, JLabel valor) {
-        CartaoSimples c = new CartaoSimples(new BorderLayout(0, 4));
-        JLabel r = new JLabel(rotulo);
-        r.setForeground(Ui.TEXTO_SUAVE);
-        r.setFont(Ui.fonte(Font.BOLD, 13));
+    private static JPanel kpi(String rotulo, JLabel valor, Icones.Nome icone) {
+        JPanel c = new JPanel(new BorderLayout(0, Tokens.ESP_2));
+        c.setOpaque(false);
+        JLabel r = Textos.suave(rotulo);
+        r.setIcon(Icones.icone(icone, 18, Tokens.acento()));
+        r.setIconTextGap(Tokens.ESP_2);
         c.add(r, BorderLayout.NORTH);
         c.add(valor, BorderLayout.CENTER);
-        return c;
+        return new Cartao().comPadding(Tokens.ESP_4).comConteudo(c);
     }
-
     @Override
     public void atualizar() {
         Ui.executar(this, app.banco::resumo, r -> {
             clientes.setText(String.valueOf(r.clientes()));
             contas.setText(String.valueOf(r.contas()));
             bloqueadas.setText(String.valueOf(r.contasBloqueadas()));
-            bloqueadas.setForeground(r.contasBloqueadas() > 0 ? Ui.VERMELHO : Ui.DESTAQUE);
+            bloqueadas.setForeground(r.contasBloqueadas() > 0 ? Tokens.erro() : Tokens.texto());
             saldoTotal.setText(Dinheiro.formatar(r.saldoTotal()));
         }, causa -> { });
         List<Notificacao> todas = app.historico.todas();

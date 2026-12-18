@@ -9,7 +9,6 @@ import java.awt.Container;
 import java.math.BigDecimal;
 import java.util.UUID;
 import javax.swing.JComponent;
-import javax.swing.JTabbedPane;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import persistence.ConexaoJdbc;
@@ -23,17 +22,6 @@ class TelasTest {
         Ui.instalarTema();
     }
 
-    private static JTabbedPane primeiraAba(Container c) {
-        for (Component f : c.getComponents()) {
-            if (f instanceof JTabbedPane t) return t;
-            if (f instanceof Container k) {
-                JTabbedPane r = primeiraAba(k);
-                if (r != null) return r;
-            }
-        }
-        return null;
-    }
-
     private static Aplicacao novaAplicacao() {
         return new Aplicacao(new ConexaoJdbc("jdbc:h2:mem:" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1"), false, null);
     }
@@ -41,8 +29,9 @@ class TelasTest {
     @Test
     void todasAsTelasSaoMontadasNosDoisTemas() {
         System.setProperty("java.awt.headless", "true");
-        Aplicacao app = novaAplicacao();
-        Conta conta = app.banco.abrirConta(app.banco.criarCliente("Teste Silva").getId(), "CORRENTE", new BigDecimal("100.00"), "1234", "987654");
+        Conta[] contas = new Conta[2];
+        Aplicacao app = GeradorPrevias.aplicacaoComDados(contas);
+        Conta rica = contas[0];
         app.admin.definirSenha("segredo1", "segredo1");
 
         for (boolean escuro : new boolean[] {false, true}) {
@@ -59,11 +48,55 @@ class TelasTest {
                 assertNotNull(c, "seção " + secao[0] + " no tema " + (escuro ? "escuro" : "claro"));
             }
 
-            PainelConta painel = new PainelConta(app, conta);
-            assertEquals(6, primeiraAba(painel).getTabCount());
-            painel.parar();
+            for (String secao : new String[] {"inicio", "pix", "cartoes", "operacoes", "extrato", "agenda", "planejamento", "contas", "notificacoes"}) {
+                PainelConta painel = new PainelConta(app, rica, null, secao);
+                assertEquals(secao, painel.secaoSelecionada());
+                painel.setSize(1100, 740);
+                painel.doLayout();
+                pintar(painel);
+                painel.parar();
+            }
+            pintar(new PainelInicio(app, rica, s -> { }));
+            pintar(new PainelPix(app, rica, () -> { }));
+            pintar(new PainelCartoes(app, rica, () -> { }));
+            String protocolo = app.dashboard.ultimasTransacoes(rica.getId(), 1).get(0).protocolo();
+            DialogoComprovante d = DialogoComprovante.criar(null, app, app.comprovantes.gerar(protocolo));
+            assertNotNull(d.getContentPane());
+            d.dispose();
         }
         app.agendador.encerrar();
+    }
+
+    private static void pintar(JComponent c) {
+        c.setSize(1000, 700);
+        c.doLayout();
+        java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(1000, 700, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        java.awt.Graphics2D g = img.createGraphics();
+        c.printAll(g);
+        g.dispose();
+    }
+
+    @Test
+    void sessaoExpiraPorInatividadeEAvisaAntes() {
+        long[] agora = {0};
+        java.time.Clock relogio = new java.time.Clock() {
+            @Override public java.time.ZoneId getZone() { return java.time.ZoneOffset.UTC; }
+            @Override public java.time.Clock withZone(java.time.ZoneId z) { return this; }
+            @Override public java.time.Instant instant() { return java.time.Instant.ofEpochSecond(agora[0]); }
+        };
+        servico.SessaoCliente sessao = new servico.SessaoCliente(java.time.Duration.ofSeconds(300), java.time.Duration.ofSeconds(30), relogio);
+        agora[0] = 280;
+        assertTrue(sessao.emAviso());
+        sessao.registrarAtividade();
+        assertFalse(sessao.emAviso());
+        agora[0] = 280 + 301;
+        assertTrue(sessao.expirou());
+        assertTrue(sessao.mensagemExpirada().contains("5 min"));
+        MonitorInatividade m = new MonitorInatividade(new javax.swing.JPanel(), sessao, () -> { }, () -> { });
+        m.iniciar();
+        m.continuar();
+        m.parar(); // sem vazar o listener global
+        assertFalse(sessao.expirou());
     }
 
     @Test

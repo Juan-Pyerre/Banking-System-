@@ -1,6 +1,18 @@
 package gui;
 
 import app.Aplicacao;
+import gui.ds.Avatar;
+import gui.ds.Avisos;
+import gui.ds.Botao;
+import gui.ds.CampoTexto;
+import gui.ds.CampoValor;
+import gui.ds.Cartao;
+import gui.ds.Icones;
+import gui.ds.Textos;
+import gui.ds.Tokens;
+import java.awt.CardLayout;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import arquivo.ExportadorExtrato;
 import arquivo.ExportadorExtrato.Formato;
 import config.Configuracao;
@@ -58,16 +70,24 @@ class PainelConta extends JPanel {
     private final Timer relogio;
     private final JLabel mensagem = Ui.mensagem();
 
-    // cabeçalho
-    private final JLabel titulo = new JLabel();
+    // menu lateral e cabeçalho
     private final JLabel saldo = new JLabel();
-    private final JLabel detalhes = new JLabel();
+    private final JLabel tituloSecao = Textos.titulo(" ");
+    private final CardLayout cartas = new CardLayout();
+    private final JPanel palco = new JPanel(cartas);
+    private final PainelMenuLateral menu;
+    private final Map<String, JComponent> secoes = new LinkedHashMap<>();
+    private final Map<String, String> titulos = new LinkedHashMap<>();
+    private final PainelInicio inicio;
+    private final PainelPix pix;
+    private final PainelCartoes cartoes;
+    private String secaoAtual = "inicio";
 
     // operações
-    private final JTextField depositoValor = new JTextField(10);
-    private final JTextField saqueValor = new JTextField(10);
-    private final JTextField transfDestino = new JTextField(10);
-    private final JTextField transfValor = new JTextField(10);
+    private final CampoValor depositoValor = new CampoValor();
+    private final CampoValor saqueValor = new CampoValor();
+    private final CampoTexto transfDestino = new CampoTexto("Número da conta de destino", Icones.Nome.PERFIL);
+    private final CampoValor transfValor = new CampoValor();
 
     // extrato (componente compartilhado)
     private final PainelExtrato extrato;
@@ -98,7 +118,6 @@ class PainelConta extends JPanel {
     private final DefaultTableModel modeloNotificacoes = Ui.modelo("Hora", "Tipo", "Mensagem");
     private int notificacoesVistas = -1;
 
-    private final JTabbedPane abas = new JTabbedPane();
     private final JComponent acoesCabecalho;
     private final DefaultTableModel modeloContas = Ui.modelo("Conta", "Tipo", "Situação", "Saldo");
     private final JLabel consolidado = new JLabel(" ");
@@ -107,13 +126,13 @@ class PainelConta extends JPanel {
     private final javax.swing.JPasswordField novaPin = new javax.swing.JPasswordField(10);
     private final javax.swing.JPasswordField novaSenha = new javax.swing.JPasswordField(10);
 
-    PainelConta(Aplicacao app, Conta conta) { this(app, conta, null, 0); }
+    PainelConta(Aplicacao app, Conta conta) { this(app, conta, null, "inicio"); }
 
     /**
-     * @param acoesCabecalho botões opcionais mostrados no canto do cabeçalho (ex.: "Abrir em outra janela")
-     * @param abaInicial     aba a mostrar (usado ao reconstruir a tela depois de trocar o tema)
+     * @param acoesCabecalho botões opcionais mostrados no canto superior (ex.: "Abrir em outra janela")
+     * @param secaoInicial   seção a mostrar (usado ao reconstruir a tela depois de trocar o tema)
      */
-    PainelConta(Aplicacao app, Conta conta, JComponent acoesCabecalho, int abaInicial) {
+    PainelConta(Aplicacao app, Conta conta, JComponent acoesCabecalho, String secaoInicial) {
         super(new BorderLayout());
         this.app = app;
         this.conta = conta;
@@ -124,63 +143,107 @@ class PainelConta extends JPanel {
         objetivoPrazo.setEditor(new JSpinner.DateEditor(objetivoPrazo, "dd/MM/yyyy"));
         limiteCategoria.setRenderer(Ui.RENDERIZADOR_TIPO);
         extrato = new PainelExtrato(app, conta, true, this::aposOperacao);
+        inicio = new PainelInicio(app, conta, this::irPara);
+        pix = new PainelPix(app, conta, this::aposOperacao);
+        cartoes = new PainelCartoes(app, conta, this::aposOperacao);
 
-        add(criarCabecalho(), BorderLayout.NORTH);
-        abas.addTab("Operações", abaOperacoes());
-        abas.addTab("Extrato", extrato);
-        abas.addTab("Agendamentos", abaAgendamentos());
-        abas.addTab("Planejamento", abaPlanejamento());
-        abas.addTab("Minhas contas", abaMinhasContas());
-        abas.addTab("Notificações", abaNotificacoes());
-        abas.addChangeListener(e -> {
-            if (abas.getSelectedIndex() == 3) recarregarLimites();
-            if (abas.getSelectedIndex() == 4) recarregarContas();
-        });
-        abas.setSelectedIndex(Math.max(0, Math.min(abaInicial, abas.getTabCount() - 1)));
-        add(abas, BorderLayout.CENTER);
-        add(mensagem, BorderLayout.SOUTH);
+        menu = new PainelMenuLateral(this::irPara);
+        menu.adicionar(cabecalhoMenu());
+        menu.espaco(Tokens.ESP_3);
+        secao("inicio", "Início", Icones.Nome.INICIO, inicio);
+        secao("pix", "Pix", Icones.Nome.PIX, pix);
+        secao("cartoes", "Cartões", Icones.Nome.CARTAO, cartoes);
+        secao("operacoes", "Operações", Icones.Nome.CARTEIRA, abaOperacoes());
+        secao("extrato", "Extrato", Icones.Nome.EXTRATO, extrato);
+        secao("agenda", "Agendamentos", Icones.Nome.CALENDARIO, abaAgendamentos());
+        secao("planejamento", "Planejamento", Icones.Nome.ALVO, abaPlanejamento());
+        secao("contas", "Minhas contas", Icones.Nome.PERFIL, abaMinhasContas());
+        secao("notificacoes", "Notificações", Icones.Nome.SINO, abaNotificacoes());
 
+        JPanel topo = new JPanel(new BorderLayout());
+        topo.setOpaque(false);
+        topo.setBorder(BorderFactory.createEmptyBorder(Tokens.ESP_4, Tokens.ESP_5, Tokens.ESP_2, Tokens.ESP_5));
+        topo.add(tituloSecao, BorderLayout.CENTER);
+        if (acoesCabecalho != null) topo.add(acoesCabecalho, BorderLayout.EAST);
+        palco.setOpaque(false);
+        palco.setBorder(BorderFactory.createEmptyBorder(0, Tokens.ESP_5, 0, Tokens.ESP_3));
+        JPanel direita = new JPanel(new BorderLayout());
+        direita.setOpaque(false);
+        direita.add(topo, BorderLayout.NORTH);
+        direita.add(palco, BorderLayout.CENTER);
+        direita.add(mensagem, BorderLayout.SOUTH);
+        add(menu, BorderLayout.WEST);
+        add(direita, BorderLayout.CENTER);
+
+        irPara(secoes.containsKey(secaoInicial) ? secaoInicial : "inicio");
         atualizarRapido();
         recarregarLembretes();
         relogio = new Timer(1000, e -> atualizarRapido());
         relogio.start();
     }
 
-    /** Índice da aba aberta (para voltar à mesma aba depois de reconstruir a tela). */
-    int abaSelecionada() { return abas.getSelectedIndex(); }
+    private void secao(String chave, String rotulo, Icones.Nome icone, JComponent conteudo) {
+        menu.item(chave, rotulo, icone);
+        secoes.put(chave, conteudo);
+        titulos.put(chave, rotulo);
+        palco.add(conteudo, chave);
+    }
+
+    /** Mostra uma seção pelo nome interno (inicio, pix, cartoes, operacoes, extrato, agenda, planejamento, contas, notificacoes). */
+    void irPara(String chave) {
+        if (!secoes.containsKey(chave)) return;
+        secaoAtual = chave;
+        cartas.show(palco, chave);
+        menu.selecionar(chave);
+        tituloSecao.setText(titulos.get(chave));
+        JComponent c = secoes.get(chave);
+        if (c instanceof Atualizavel a && !chave.equals("inicio")) a.atualizar();
+        if (chave.equals("inicio")) inicio.atualizar();
+        if (chave.equals("planejamento")) recarregarLimites();
+        if (chave.equals("contas")) recarregarContas();
+        if (chave.equals("extrato")) extrato.recarregar();
+        mensagem.setText(" ");
+    }
+
+    /** Seção aberta (para voltar à mesma depois de reconstruir a tela). */
+    String secaoSelecionada() { return secaoAtual; }
 
     void parar() { relogio.stop(); }
 
-    // ================================================================== cabeçalho
+    // ================================================================== menu lateral
 
-    private JPanel criarCabecalho() {
-        PainelGradiente p = new PainelGradiente(new BorderLayout(0, 2), Ui.NOITE, Ui.ROXO_PROFUNDO);
-        p.setBorder(BorderFactory.createEmptyBorder(16, 24, 16, 24));
-        titulo.setForeground(Ui.CIANO);
-        titulo.setFont(Ui.fonte(Font.BOLD, 14));
-        saldo.setFont(Ui.fonte(Font.BOLD, 38));
-        detalhes.setForeground(new Color(0xD4D2F5));
-        detalhes.setFont(Ui.fonte(Font.PLAIN, 13));
-        JPanel linhaTitulo = new JPanel(new BorderLayout());
-        linhaTitulo.setOpaque(false);
-        linhaTitulo.add(titulo, BorderLayout.CENTER);
-        if (acoesCabecalho != null) linhaTitulo.add(acoesCabecalho, BorderLayout.EAST);
-        p.add(linhaTitulo, BorderLayout.NORTH);
-        p.add(saldo, BorderLayout.CENTER);
-        p.add(detalhes, BorderLayout.SOUTH);
+    private JPanel cabecalhoMenu() {
+        String nome;
+        try {
+            nome = app.banco.obterCliente(conta.getClienteId()).getNome();
+        } catch (RuntimeException e) {
+            nome = "Cliente";
+        }
+        JPanel p = new JPanel(new BorderLayout(Tokens.ESP_3, 0)) {
+            @Override public java.awt.Dimension getMaximumSize() { return new java.awt.Dimension(Integer.MAX_VALUE, getPreferredSize().height); }
+        };
+        p.setOpaque(false);
+        p.setBorder(BorderFactory.createEmptyBorder(Tokens.ESP_2, Tokens.ESP_2, 0, Tokens.ESP_2));
+        p.add(new Avatar(nome, 40), BorderLayout.WEST);
+        JPanel t = new JPanel(new BorderLayout());
+        t.setOpaque(false);
+        JLabel n = Textos.corpo(nome.length() > 18 ? nome.substring(0, 17) + "…" : nome);
+        n.setFont(Tokens.fonte(Tokens.Tipo.CORPO_FORTE));
+        n.setToolTipText(nome);
+        t.add(n, BorderLayout.NORTH);
+        saldo.setFont(Tokens.fonte(Tokens.Tipo.LEGENDA));
+        t.add(Textos.legenda("Conta #" + conta.getId() + "  ·  " + (conta.tipo().equals("POUPANCA") ? "Poupança" : "Corrente")), BorderLayout.CENTER);
+        t.add(saldo, BorderLayout.SOUTH);
+        p.add(t, BorderLayout.CENTER);
         return p;
     }
 
-    /** Atualiza o que vive só em memória (barato): cabeçalho, agendamentos, objetivos e notificações. */
+    /** Atualiza o que vive só em memória (barato): saldo, agendamentos, objetivos e notificações. */
     private void atualizarRapido() {
         BigDecimal s = conta.getSaldo();
-        titulo.setText("Conta #" + conta.getId() + "  ·  " + (conta.tipo().equals("POUPANCA") ? "Poupança" : "Corrente")
-                + "  ·  " + conta.getStatus());
         saldo.setText(Dinheiro.formatar(s));
-        saldo.setForeground(s.signum() < 0 ? new Color(0xFF9DB0) : Color.WHITE);
-        detalhes.setText("Disponível para uso: " + Dinheiro.formatar(conta.saldoDisponivel())
-                + (conta.limiteChequeEspecial().signum() > 0 ? "  (cheque especial de " + Dinheiro.formatar(conta.limiteChequeEspecial()) + ")" : "")
-                + "   ·   Limite diário de saque: " + Dinheiro.formatar(conta.getLimiteDiarioSaque()));
+        saldo.setForeground(s.signum() < 0 ? Tokens.erro() : Tokens.sucesso());
+        inicio.atualizarSaldo();
         recarregarAgendamentos();
         recarregarObjetivos();
         recarregarNotificacoes();
@@ -191,7 +254,9 @@ class PainelConta extends JPanel {
         atualizarRapido();
         extrato.recarregar();
         recarregarLimites();
-        if (abas.getSelectedIndex() == 4) recarregarContas();
+        if (secaoAtual.equals("contas")) recarregarContas();
+        inicio.atualizar();
+        cartoes.atualizar();
     }
 
     private void sucesso(String texto) { Ui.definirMensagem(mensagem, texto, true); }
@@ -212,56 +277,113 @@ class PainelConta extends JPanel {
     // ================================================================== operações
 
     private JPanel abaOperacoes() {
-        JPanel linha = new JPanel(new GridLayout(1, 3, 14, 0));
-        linha.setBorder(BorderFactory.createEmptyBorder(16, 16, 8, 16));
-        linha.add(Ui.cartao("Depósito", Ui.formulario("Valor (R$)", depositoValor), Ui.botao("Depositar", this::depositar)));
-        linha.add(Ui.cartao("Saque", Ui.formulario("Valor (R$)", saqueValor), Ui.botao("Sacar", this::sacar)));
-        linha.add(Ui.cartao("Transferência", Ui.formulario("Conta de destino", transfDestino, "Valor (R$)", transfValor),
-                Ui.botao("Transferir", this::transferir)));
-        JPanel p = new JPanel(new BorderLayout());
-        JPanel topo = new JPanel(new BorderLayout());
-        topo.add(linha, BorderLayout.NORTH);
-        JLabel dica = new JLabel("<html>Operações a partir de <b>" + Dinheiro.formatar(Configuracao.LIMITE_VALOR_ALTO)
+        JPanel linha = new JPanel(new GridLayout(1, 3, Tokens.ESP_4, 0));
+        linha.setOpaque(false);
+        linha.add(cartaoOperacao("Depósito", "Valor", depositoValor, Botao.primario("Depositar", this::depositar), depositoValor));
+        linha.add(cartaoOperacao("Saque", "Valor", saqueValor, Botao.primario("Sacar", this::sacar), saqueValor));
+        JPanel transf = new JPanel();
+        transf.setOpaque(false);
+        transf.setLayout(new javax.swing.BoxLayout(transf, javax.swing.BoxLayout.Y_AXIS));
+        transf.add(rotuloCampo("Conta de destino", transfDestino));
+        transf.add(javax.swing.Box.createVerticalStrut(Tokens.ESP_2));
+        transf.add(rotuloCampo("Valor", transfValor));
+        linha.add(cartaoOperacao("Transferência", null, transf, Botao.primario("Transferir", this::transferir), transfValor));
+        depositoValor.campo().addActionListener(e -> depositar());
+        saqueValor.campo().addActionListener(e -> sacar());
+        transfDestino.campo().addActionListener(e -> transfValor.requestFocusInWindow());
+        transfValor.campo().addActionListener(e -> transferir());
+
+        JPanel p = new JPanel(new BorderLayout(0, Tokens.ESP_3));
+        p.setOpaque(false);
+        p.add(linha, BorderLayout.NORTH);
+        JLabel dica = Textos.suave("<html>Operações a partir de <b>" + Dinheiro.formatar(Configuracao.LIMITE_VALOR_ALTO)
                 + "</b> pedem a senha de transação.<br>Abra a mesma conta em duas janelas e opere nas duas ao mesmo tempo: o saldo continua exato.</html>");
-        dica.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 20));
-        dica.setForeground(Ui.TEXTO_SUAVE);
-        topo.add(dica, BorderLayout.CENTER);
-        p.add(topo, BorderLayout.NORTH);
+        p.add(dica, BorderLayout.CENTER);
+        JPanel envolve = new JPanel(new BorderLayout());
+        envolve.setOpaque(false);
+        envolve.add(p, BorderLayout.NORTH);
+        return envolve;
+    }
+
+    private static JComponent rotuloCampo(String rotulo, JComponent campo) {
+        JPanel p = new JPanel(new BorderLayout(0, Tokens.ESP_1));
+        p.setOpaque(false);
+        p.add(Textos.legenda(rotulo), BorderLayout.NORTH);
+        p.add(campo, BorderLayout.CENTER);
         return p;
     }
 
+    private JComponent cartaoOperacao(String titulo, String rotulo, JComponent conteudo, Botao botao, JComponent foco) {
+        JPanel c = new JPanel(new BorderLayout(0, Tokens.ESP_3));
+        c.setOpaque(false);
+        c.add(rotulo == null ? conteudo : rotuloCampo(rotulo, conteudo), BorderLayout.NORTH);
+        JPanel b = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        b.setOpaque(false);
+        b.add(botao);
+        c.add(b, BorderLayout.SOUTH);
+        return new Cartao(titulo).comConteudo(c);
+    }
+
     private void depositar() {
-        BigDecimal v = Ui.lerValor(depositoValor, "Valor do depósito");
-        Ui.executar(this, () -> Mensagens.deposito(conta, app.banco.depositar(conta.getId(), v)), texto -> {
-            depositoValor.setText("");
-            sucesso(texto);
-            aposOperacao();
-        }, this::falha);
+        BigDecimal v = depositoValor.valor();
+        if (v == null || v.signum() <= 0) {
+            depositoValor.erro("Digite o valor do depósito (maior que R$ 0,00).");
+            return;
+        }
+        depositoValor.erro(null);
+        Ui.executar(this, () -> {
+            Transacao t = app.banco.depositar(conta.getId(), v);
+            return new String[] {Mensagens.deposito(conta, t), t.protocolo()};
+        }, r -> concluida(depositoValor, r), this::falha);
     }
 
     private void sacar() {
-        BigDecimal v = Ui.lerValor(saqueValor, "Valor do saque");
+        BigDecimal v = saqueValor.valor();
+        if (v == null || v.signum() <= 0) {
+            saqueValor.erro("Digite o valor do saque (maior que R$ 0,00).");
+            return;
+        }
+        saqueValor.erro(null);
         boolean[] cancelou = {false};
         String senha = senhaSeNecessario(v, cancelou);
         if (cancelou[0]) return;
-        Ui.executar(this, () -> Mensagens.saque(app.banco, conta, app.banco.sacar(conta.getId(), v, senha)), texto -> {
-            saqueValor.setText("");
-            sucesso(texto);
-            aposOperacao();
-        }, this::falha);
+        Ui.executar(this, () -> {
+            Transacao t = app.banco.sacar(conta.getId(), v, senha);
+            return new String[] {Mensagens.saque(app.banco, conta, t), t.protocolo()};
+        }, r -> concluida(saqueValor, r), this::falha);
     }
 
     private void transferir() {
-        int destino = Ui.lerInteiro(transfDestino, "Conta de destino");
-        BigDecimal v = Ui.lerValor(transfValor, "Valor da transferência");
+        int destino;
+        try {
+            destino = Ui.lerInteiro(transfDestino.campo(), "Conta de destino");
+        } catch (RuntimeException e) {
+            transfDestino.erro(Ui.mensagem(e));
+            return;
+        }
+        transfDestino.erro(null);
+        BigDecimal v = transfValor.valor();
+        if (v == null || v.signum() <= 0) {
+            transfValor.erro("Digite o valor da transferência (maior que R$ 0,00).");
+            return;
+        }
+        transfValor.erro(null);
         boolean[] cancelou = {false};
         String senha = senhaSeNecessario(v, cancelou);
         if (cancelou[0]) return;
-        Ui.executar(this, () -> Mensagens.transferencia(app.banco, conta, destino, app.banco.transferir(conta.getId(), destino, v, senha)), texto -> {
-            transfValor.setText("");
-            sucesso(texto);
-            aposOperacao();
-        }, this::falha);
+        Ui.executar(this, () -> {
+            Transacao t = app.banco.transferir(conta.getId(), destino, v, senha);
+            return new String[] {Mensagens.transferencia(app.banco, conta, destino, t), t.protocolo()};
+        }, r -> concluida(transfValor, r), this::falha);
+    }
+
+    /** Depois de uma operação: limpa o campo, avisa, atualiza as telas e abre o comprovante. */
+    private void concluida(CampoValor campo, String[] resultado) {
+        campo.valor(null);
+        sucesso(resultado[0]);
+        Avisos.mostrar(this, "Operação concluída", resultado[0], Avisos.Tipo.SUCESSO);
+        aposOperacao();
+        DialogoComprovante.mostrar(this, app, resultado[1]);
     }
 
     // ================================================================== agendamentos
@@ -313,7 +435,7 @@ class PainelConta extends JPanel {
     // ================================================================== planejamento
 
     private JTabbedPane abaPlanejamento() {
-        JTabbedPane abas = new JTabbedPane(JTabbedPane.LEFT);
+        JTabbedPane abas = new JTabbedPane(JTabbedPane.TOP);
         abas.addTab("Lembretes", painelLembretes());
         abas.addTab("Limites de gasto", painelLimites());
         abas.addTab("Objetivos", painelObjetivos());
@@ -476,6 +598,7 @@ class PainelConta extends JPanel {
         tabela.getColumnModel().getColumn(0).setMaxWidth(90);
         tabela.getColumnModel().getColumn(1).setPreferredWidth(170);
         tabela.getColumnModel().getColumn(2).setPreferredWidth(560);
+        PainelTabelas.dicaNasCelulas(tabela);
         JPanel p = new JPanel(new BorderLayout(0, 6));
         p.setBorder(BorderFactory.createEmptyBorder(10, 10, 0, 10));
         JLabel dica = new JLabel("Avisos de saldo baixo, valor alto, fraude suspeita, duplicidade, lembretes, limites e metas. "

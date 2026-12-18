@@ -9,9 +9,6 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
-import javax.swing.border.CompoundBorder;
-import javax.swing.border.EmptyBorder;
-import javax.swing.border.LineBorder;
 import javax.swing.plaf.basic.BasicComboBoxUI;
 
 /** Caixa de seleção plana: fundo branco, contorno lilás e setinha roxa. */
@@ -48,7 +45,7 @@ final class CaixaUI extends BasicComboBoxUI {
     @Override
     protected void installDefaults() {
         super.installDefaults();
-        comboBox.setBorder(new CompoundBorder(new LineBorder(Ui.BORDA, 1, true), new EmptyBorder(3, 4, 3, 0)));
+        comboBox.setBorder(Ui.bordaCampo());
         comboBox.setBackground(Ui.CAMPO);
         comboBox.setForeground(Ui.TEXTO);
     }

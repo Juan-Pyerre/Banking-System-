@@ -1,7 +1,7 @@
 package gui;
 
+import gui.ds.Textos;
 import java.awt.BorderLayout;
-import java.awt.Font;
 import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -15,11 +15,8 @@ final class Secao {
         JPanel p = new JPanel(new BorderLayout(0, 8));
         p.setOpaque(false);
         p.setBorder(BorderFactory.createEmptyBorder(18, 22, 8, 22));
-        JLabel t = new JLabel(titulo);
-        t.setFont(Ui.fonte(Font.BOLD, 24));
-        t.setForeground(Ui.TEXTO);
-        JLabel s = new JLabel("<html><div style='width:760px'>" + subtitulo + "</div></html>");
-        s.setForeground(Ui.TEXTO_SUAVE);
+        JLabel t = Textos.titulo(titulo);
+        JLabel s = Textos.suave("<html><div style='width:540px'>" + subtitulo + "</div></html>");
         JPanel topo = new JPanel(new BorderLayout(0, 4));
         topo.setOpaque(false);
         topo.add(t, BorderLayout.NORTH);
